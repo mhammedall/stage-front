@@ -1,168 +1,316 @@
 import React from "react";
-import Navbar from "../components/navbar";
-import { FaLeaf, FaClock, FaUsers } from "react-icons/fa";
-import { Box } from "@mui/material";
+import { Link } from "react-router-dom";
+import {
+  Box,
+  Typography,
+  Grid,
+  Container,
+  Card,
+  CardContent,
+  Chip,
+  Stack,
+  Paper,
+  Button,
+} from "@mui/material";
+import HomeNavbar from "../components/HomeNavbar";
+import {
+  Speed,
+  Security,
+  Group,
+  Analytics,
+  CheckCircle,
+  ArrowForward,
+} from "@mui/icons-material";
 
-export default function About() {
-  const benefits = [
-    {
-      title: "Easy Room Booking",
-      description: "Book the perfect space in just a few clicks.",
-      icon: <FaLeaf size={28} />,
-      color: "bg-green-200 text-green-800",
-    },
-    {
-      title: "Real-Time Availability",
-      description: "See live room status and avoid conflicts.",
-      icon: <FaClock size={28} />,
-      color: "bg-purple-200 text-purple-800",
-    },
-    {
-      title: "Team Collaboration",
-      description: "Share bookings and keep your team in sync.",
-      icon: <FaUsers size={28} />,
-      color: "bg-yellow-200 text-yellow-800",
-    },
-  ];
-
+const About: React.FC = () => {
   return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        px: { xs: 3, md: 8 },
-        py: { xs: 4, md: 10 },
-        bgcolor: "primary.dark",
-        background: `linear-gradient(135deg, #0D47A1 0%, #1976D2 50%, #42A5F5 100%)`,
-        color: "white",
-        textAlign: "center",
-        position: "relative",
-      }}
-    >
-      
+    <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
+      <HomeNavbar />
 
-      <section>
-        <Box maxWidth="md" mx="auto" mb={8} px={2}>
-          <h1
-            style={{
-              fontSize: "3rem",
-              fontWeight: "bold",
-              marginBottom: "1.5rem",
-              textShadow: "0 0 4px rgba(0,0,0,0.6)",
-            }}
-          >
-            About Us
-          </h1>
-          <p
-            style={{  
-              fontSize: "1.125rem",
-              lineHeight: 1.6,
-              color: "#bbdefb",
-              textShadow: "0 0 3px rgba(0,0,0,0.5)",
-              maxWidth: 700,
-              margin: "0 auto",
-            }}
-          >
-            Our platform was built with one mission in mind — to simplify the
-            way teams manage and book meeting spaces. We understand the
-            challenges of scheduling in busy workplaces, so we’ve created a
-            modern, user-friendly system that blends speed, accuracy, and
-            collaboration. From small startups to large organizations, our
-            solution adapts to your needs, helping you save time, reduce
-            conflicts, and focus on what really matters — productive meetings
-            and meaningful teamwork.
-          </p>
-        </Box>
-
+      {/* Hero Section */}
+      <Box
+        sx={{
+          py: { xs: 8, md: 12 },
+          background: `linear-gradient(135deg, #0D47A1 0%, #1976D2 50%, #42A5F5 100%)`,
+          color: "white",
+          position: "relative",
+          overflow: "hidden",
+        }}
+      >
+        {/* Background Pattern */}
         <Box
           sx={{
             position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            width: 256,
-            height: 256,
-            bgcolor: "transparent",
-            background: "linear-gradient(to bottom, #00bcd4, #2196f3)",
-            borderRadius: "50%",
-            filter: "blur(80px)",
-            opacity: 0.3,
-            zIndex: 0,
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundImage: `radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                             radial-gradient(circle at 75% 75%, rgba(255,255,255,0.1) 0%, transparent 50%)`,
+            zIndex: 1,
           }}
         />
-      </section>
 
-      <section>
-        <h2
-          style={{
-            fontSize: "2.5rem",
-            fontWeight: "bold",
-            margin: "3rem 0 2rem",
-            textShadow: "0 0 4px rgba(0,0,0,0.6)",
-          }}
-        >
-          Values
-        </h2>
-
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" },
-            gap: 4,
-            maxWidth: "960px",
-            margin: "0 auto",
-            position: "relative",
-            zIndex: 10,
-          }}
-        >
-          {benefits.map((benefit, index) => (
-            <Box
-              key={index}
+        <Container maxWidth="lg" sx={{ position: "relative", zIndex: 2 }}>
+          <Box sx={{ textAlign: "center", py: 8 }}>
+            <Chip
+              label="✨ About Our Mission"
               sx={{
+                mb: 3,
+                bgcolor: "rgba(255,255,255,0.2)",
+                color: "white",
+                fontWeight: "bold",
+                backdropFilter: "blur(10px)",
+              }}
+            />
+            <Typography
+              variant="h2"
+              fontWeight="bold"
+              sx={{
+                mb: 3,
+                fontSize: { xs: "2.5rem", md: "3.5rem" },
+              }}
+            >
+              About <Box component="span" sx={{ color: "#FFD700" }}>ReserveHQ</Box>
+            </Typography>
+            <Typography
+              variant="h5"
+              sx={{
+                mb: 4,
+                opacity: 0.9,
+                maxWidth: "800px",
+                mx: "auto",
+                lineHeight: 1.6,
+              }}
+            >
+              We're revolutionizing how teams manage their workspace. Our mission is to eliminate
+              the friction in meeting room booking and empower organizations to work more efficiently.
+            </Typography>
+          </Box>
+        </Container>
+      </Box>
+
+      {/* Mission Section */}
+      <Box sx={{ py: { xs: 8, md: 12 }, bgcolor: "white" }}>
+        <Container maxWidth="lg">
+          <Grid container spacing={6} alignItems="center">
+            <Grid item xs={12} md={6}>
+              <Typography variant="h3" fontWeight="bold" sx={{ mb: 3, color: "#1e293b" }}>
+                Our Mission
+              </Typography>
+              <Typography variant="h6" color="text.secondary" sx={{ mb: 4, lineHeight: 1.6 }}>
+                At ReserveHQ, we believe that great work happens when teams can focus on what matters most.
+                That's why we've built an intelligent platform that takes the complexity out of workspace management.
+              </Typography>
+              <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.8, mb: 4 }}>
+                Our platform helps teams streamline their meeting room bookings, reduce scheduling conflicts,
+                and create more productive work environments through intuitive design and powerful features.
+                Built with simplicity and efficiency in mind, ReserveHQ makes workspace management effortless.
+              </Typography>
+              <Button
+                component={Link}
+                to="/contact"
+                variant="contained"
+                size="large"
+                startIcon={<ArrowForward />}
+                sx={{
+                  borderRadius: "50px",
+                  px: 4,
+                  py: 1.5,
+                  background: `linear-gradient(135deg, #0D47A1 0%, #1976D2 50%, #42A5F5 100%)`,
+                  "&:hover": {
+                    transform: "translateY(-2px)",
+                    boxShadow: "0 8px 32px rgba(13, 71, 161, 0.3)",
+                  },
+                  transition: "all 0.3s ease",
+                }}
+              >
+                Get in Touch
+              </Button>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <Paper
+                elevation={8}
+                sx={{
+                  p: 4,
+                  borderRadius: 4,
+                  background: `linear-gradient(135deg, #0D47A1 0%, #1976D2 50%, #42A5F5 100%)`,
+                  color: "white",
+                  textAlign: "center",
+                }}
+              >
+                <Typography variant="h4" fontWeight="bold" sx={{ mb: 3 }}>
+                  Our Focus
+                </Typography>
+                <Typography variant="h6" sx={{ mb: 2, opacity: 0.9 }}>
+                  Built for Modern Workplaces
+                </Typography>
+                <Typography variant="body1" sx={{ opacity: 0.8, lineHeight: 1.6 }}>
+                  We focus on creating intuitive, reliable solutions that make meeting room
+                  management effortless for teams of all sizes. Every feature is designed
+                  with user experience and efficiency in mind.
+                </Typography>
+              </Paper>
+            </Grid>
+          </Grid>
+        </Container>
+      </Box>
+
+      {/* Values Section */}
+      <Box sx={{ py: { xs: 8, md: 12 }, bgcolor: "#f8fafc" }}>
+        <Container maxWidth="lg">
+          <Box sx={{ textAlign: "center", mb: 8 }}>
+            <Typography variant="h3" fontWeight="bold" sx={{ mb: 2, color: "#1e293b" }}>
+              Our Core Values
+            </Typography>
+            <Typography variant="h6" color="text.secondary" sx={{ maxWidth: "600px", mx: "auto" }}>
+              The principles that guide everything we do and shape our approach to workspace management.
+            </Typography>
+          </Box>
+
+          <Grid container spacing={4}>
+            {[
+              {
+                icon: <Speed sx={{ fontSize: 40 }} />,
+                title: "Simplicity First",
+                description: "We believe the best solutions are the simplest ones. Every feature is designed with user experience at its core.",
+                color: "#0D47A1",
+                bgColor: "rgba(13, 71, 161, 0.1)",
+              },
+              {
+                icon: <Security sx={{ fontSize: 40 }} />,
+                title: "Trust & Security",
+                description: "Your data security is paramount. We implement industry-leading security measures to protect your information.",
+                color: "#1976D2",
+                bgColor: "rgba(25, 118, 210, 0.1)",
+              },
+              {
+                icon: <Group sx={{ fontSize: 40 }} />,
+                title: "Team Collaboration",
+                description: "Great work happens when teams work together seamlessly. We build tools that bring people together.",
+                color: "#42A5F5",
+                bgColor: "rgba(66, 165, 245, 0.1)",
+              },
+              {
+                icon: <Analytics sx={{ fontSize: 40 }} />,
+                title: "Data-Driven",
+                description: "Every decision is backed by data. We provide insights that help you optimize your workspace usage.",
+                color: "#0D47A1",
+                bgColor: "rgba(13, 71, 161, 0.1)",
+              },
+            ].map((value, idx) => (
+              <Grid item xs={12} md={6} key={idx}>
+                <Card
+                  sx={{
+                    p: 4,
+                    height: "100%",
+                    borderRadius: 4,
+                    boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
+                    border: "1px solid rgba(0,0,0,0.05)",
+                    transition: "all 0.3s ease",
+                    "&:hover": {
+                      transform: "translateY(-8px)",
+                      boxShadow: "0 20px 40px rgba(0,0,0,0.15)",
+                    },
+                  }}
+                >
+                  <Box sx={{ display: "flex", alignItems: "flex-start", gap: 3 }}>
+                    <Box
+                      sx={{
+                        width: 80,
+                        height: 80,
+                        borderRadius: "50%",
+                        bgcolor: value.bgColor,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0,
+                        color: value.color,
+                      }}
+                    >
+                      {value.icon}
+                    </Box>
+                    <Box>
+                      <Typography variant="h6" fontWeight="bold" sx={{ mb: 2, color: "#1e293b" }}>
+                        {value.title}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                        {value.description}
+                      </Typography>
+                    </Box>
+                  </Box>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+        </Container>
+      </Box>
+
+      {/* CTA Section */}
+      <Box
+        sx={{
+          py: { xs: 8, md: 12 },
+          background: `linear-gradient(135deg, #0D47A1 0%, #1976D2 50%, #42A5F5 100%)`,
+          color: "white",
+          textAlign: "center",
+        }}
+      >
+        <Container maxWidth="md">
+          <Typography variant="h3" fontWeight="bold" sx={{ mb: 3 }}>
+            Ready to transform your workspace?
+          </Typography>
+          <Typography variant="h6" sx={{ mb: 4, opacity: 0.9 }}>
+            Join us in revolutionizing how teams manage their meeting rooms and collaborate more effectively.
+          </Typography>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={2} justifyContent="center">
+            <Button
+              component={Link}
+              to="/"
+              variant="contained"
+              size="large"
+              sx={{
+                borderRadius: "50px",
+                px: 4,
+                py: 1.5,
+                fontSize: "1.1rem",
+                fontWeight: "bold",
                 bgcolor: "white",
-                borderRadius: 3,
-                boxShadow: 3,
-                p: 4,
-                textAlign: "center",
-                transition: "box-shadow 0.3s ease",
+                color: "#0D47A1",
                 "&:hover": {
-                  boxShadow: 6,
+                  bgcolor: "#f5f5f5",
+                  transform: "translateY(-2px)",
+                },
+                transition: "all 0.3s ease",
+              }}
+            >
+              Back to Home
+            </Button>
+            <Button
+              component={Link}
+              to="/contact"
+              variant="outlined"
+              size="large"
+              sx={{
+                borderRadius: "50px",
+                px: 4,
+                py: 1.5,
+                fontSize: "1.1rem",
+                fontWeight: "bold",
+                borderColor: "white",
+                color: "white",
+                "&:hover": {
+                  borderColor: "white",
+                  bgcolor: "rgba(255,255,255,0.1)",
                 },
               }}
             >
-              <Box
-                sx={{
-                  width: 64,
-                  height: 64,
-                  borderRadius: "50%",
-                  mb: 3,
-                  mx: "auto",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "inherit",
-                }}
-                className={benefit.color}
-              >
-                {benefit.icon}
-              </Box>
-              <h3
-                style={{
-                  fontSize: "1.25rem",
-                  fontWeight: "600",
-                  marginBottom: "0.5rem",
-                  color: "#424242",
-                  textShadow: "0 0 2px rgba(255,255,255,0.3)",
-                }}
-              >
-                {benefit.title}
-              </h3>
-              <p style={{ color: "#616161", fontSize: "0.875rem" }}>
-                {benefit.description}
-              </p>
-            </Box>
-          ))}
-        </Box>
-      </section>
+              Contact Us
+            </Button>
+          </Stack>
+        </Container>
+      </Box>
     </Box>
   );
-}
+};
+
+export default About;

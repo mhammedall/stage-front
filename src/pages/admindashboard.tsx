@@ -25,10 +25,11 @@ import {
   Divider,
   Paper,
   Badge,
-  Alert,
   Switch,
   FormControlLabel,
+  InputAdornment,
 } from "@mui/material";
+import Swal from 'sweetalert2';
 import {
   Edit as EditIcon,
   Delete as DeleteIcon,
@@ -43,7 +44,11 @@ import {
   MeetingRoom as RoomIcon,
   EventNote as ReservationIcon,
   Add as AddIcon,
-  Visibility as VisibilityIcon,
+  Lock as LockIcon,
+  Save as SaveIcon,
+  Cancel as CancelIcon,
+  Visibility,
+  VisibilityOff,
 } from "@mui/icons-material";
 import Navbar from "../components/navbar";
 import axios from "axios";
@@ -65,13 +70,32 @@ const AdminDashboard: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [rooms, setRooms] = useState<any[]>([]);
   const [reservations, setReservations] = useState<any[]>([]);
+  const [canceledBookings, setCanceledBookings] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("dashboard");
 
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [editData, setEditData] = useState<Partial<User>>({});
+
+
+  const [adminProfile, setAdminProfile] = useState<User | null>(null);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [profileEditData, setProfileEditData] = useState<Partial<User>>({});
+  const [profileSaving, setProfileSaving] = useState(false);
+
+
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  });
+  const [showPasswords, setShowPasswords] = useState({
+    current: false,
+    new: false,
+    confirm: false
+  });
+  const [changingPassword, setChangingPassword] = useState(false);
 
   const [openRoomDialog, setOpenRoomDialog] = useState(false);
   const [editingRoom, setEditingRoom] = useState<any | null>(null);
@@ -88,19 +112,28 @@ const AdminDashboard: React.FC = () => {
 
   const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
 
+
+  useEffect(() => {
+    fetchUsers();
+    fetchReservations();
+    fetchCanceledBookings();
+    fetchRooms();
+  }, []);
+
   useEffect(() => {
     if (activeTab === "users") {
       fetchUsers();
     } else if (activeTab === "rooms") {
       fetchRooms();
-    } else if (activeTab === "reservations") {
+    } else if (activeTab === "bookings") {
       fetchReservations();
+    } else if (activeTab === "canceled-bookings") {
+      fetchCanceledBookings();
     }
   }, [activeTab]);
 
   const fetchUsers = async () => {
     setLoading(true);
-    setError(null);
     try {
       const token = localStorage.getItem("accessToken");
       if (!token) throw new Error("Access token missing");
@@ -112,7 +145,12 @@ const AdminDashboard: React.FC = () => {
       setUsers(response.data);
     } catch (err: any) {
       console.error(err);
-      setError(err.response?.data?.error || err.message || "Failed to fetch users");
+      Swal.fire({
+        icon: 'error',
+        title: 'Failed to Load Users',
+        text: err.response?.data?.error || err.message || "Failed to fetch users",
+        confirmButtonColor: '#f44336'
+      });
     } finally {
       setLoading(false);
     }
@@ -120,13 +158,17 @@ const AdminDashboard: React.FC = () => {
 
   const fetchRooms = async () => {
     setLoading(true);
-    setError(null);
     try {
       const response = await axios.get("http://localhost:3000/rooms");
       setRooms(response.data);
     } catch (error) {
       console.error("Error fetching rooms:", error);
-      setError("Failed to fetch rooms");
+      Swal.fire({
+        icon: 'error',
+        title: 'Failed to Load Rooms',
+        text: 'Failed to fetch rooms',
+        confirmButtonColor: '#f44336'
+      });
     } finally {
       setLoading(false);
     }
@@ -134,7 +176,6 @@ const AdminDashboard: React.FC = () => {
 
   const fetchReservations = async () => {
     setLoading(true);
-    setError(null);
     try {
       const token = localStorage.getItem("accessToken");
       if (!token) throw new Error("Access token missing");
@@ -142,10 +183,42 @@ const AdminDashboard: React.FC = () => {
       const response = await axios.get("http://localhost:3000/reservations", {
         headers: { Authorization: `Bearer ${token}` },
       });
-      setReservations(response.data);
+
+      const activeReservations = response.data.filter((reservation: any) => reservation.status !== 'cancelled');
+      setReservations(activeReservations);
     } catch (error: any) {
       console.error("Error fetching reservations:", error);
-      setError(error.response?.data?.error || "Failed to fetch reservations");
+      Swal.fire({
+        icon: 'error',
+        title: 'Failed to Load Bookings',
+        text: error.response?.data?.error || "Failed to fetch reservations",
+        confirmButtonColor: '#f44336'
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchCanceledBookings = async () => {
+    setLoading(true);
+    try {
+      const token = localStorage.getItem("accessToken");
+      if (!token) throw new Error("Access token missing");
+
+      const response = await axios.get("http://localhost:3000/reservations", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      const canceledReservations = response.data.filter((reservation: any) => reservation.status === 'cancelled');
+      setCanceledBookings(canceledReservations);
+    } catch (error: any) {
+      console.error("Error fetching canceled bookings:", error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Failed to Load Canceled Bookings',
+        text: error.response?.data?.error || "Failed to fetch canceled bookings",
+        confirmButtonColor: '#f44336'
+      });
     } finally {
       setLoading(false);
     }
@@ -153,7 +226,19 @@ const AdminDashboard: React.FC = () => {
 
   const handleDelete = async (id: number) => {
     const user = users.find(u => u.id === id);
-    if (!window.confirm(`Are you sure you want to delete ${user?.first_name} ${user?.last_name}? This action cannot be undone.`)) return;
+
+    const result = await Swal.fire({
+      title: 'Delete User?',
+      text: `Are you sure you want to delete ${user?.first_name} ${user?.last_name}? This action cannot be undone.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#f44336',
+      cancelButtonColor: '#2196f3',
+      confirmButtonText: 'Yes, delete user!',
+      cancelButtonText: 'Cancel'
+    });
+
+    if (!result.isConfirmed) return;
 
     try {
       const token = localStorage.getItem("accessToken");
@@ -163,10 +248,20 @@ const AdminDashboard: React.FC = () => {
 
       setUsers(users.filter((u) => u.id !== id));
 
-      setError(null);
+      Swal.fire({
+        icon: 'success',
+        title: 'User Deleted!',
+        text: 'User has been successfully deleted.',
+        confirmButtonColor: '#4caf50'
+      });
     } catch (err: any) {
       console.error(err);
-      setError(err.response?.data?.error || "Failed to delete user");
+      Swal.fire({
+        icon: 'error',
+        title: 'Delete Failed',
+        text: err.response?.data?.error || "Failed to delete user",
+        confirmButtonColor: '#f44336'
+      });
     }
   };
 
@@ -187,7 +282,12 @@ const AdminDashboard: React.FC = () => {
 
     const { first_name, last_name, email, username, role } = editData;
     if (!first_name || !last_name || !email || !username || !role) {
-      setError("Please fill all required fields (First Name, Last Name, Email, Username, Role)");
+      Swal.fire({
+        icon: 'error',
+        title: 'Missing Information',
+        text: 'Please fill all required fields (First Name, Last Name, Email, Username, Role)',
+        confirmButtonColor: '#2196f3'
+      });
       return;
     }
 
@@ -206,10 +306,21 @@ const AdminDashboard: React.FC = () => {
       );
 
       setEditingUser(null);
-      setError(null);
+
+      Swal.fire({
+        icon: 'success',
+        title: 'User Updated!',
+        text: 'User information has been successfully updated.',
+        confirmButtonColor: '#4caf50'
+      });
     } catch (err: any) {
       console.error(err);
-      setError(err.response?.data?.error || "Failed to update user");
+      Swal.fire({
+        icon: 'error',
+        title: 'Update Failed',
+        text: err.response?.data?.error || "Failed to update user",
+        confirmButtonColor: '#f44336'
+      });
     }
   };
 
@@ -245,14 +356,17 @@ const AdminDashboard: React.FC = () => {
   const handleCloseRoomDialog = () => {
     setOpenRoomDialog(false);
     setEditingRoom(null);
-    setError(null);
-    setSuccess(null);
   };
 
   const handleRoomSubmit = async () => {
     try {
       if (!roomFormData.name || !roomFormData.capacity || !roomFormData.floor) {
-        setError("Name, capacity, and floor are required");
+        Swal.fire({
+          icon: 'error',
+          title: 'Missing Information',
+          text: 'Name, capacity, and floor are required',
+          confirmButtonColor: '#2196f3'
+        });
         return;
       }
 
@@ -274,23 +388,53 @@ const AdminDashboard: React.FC = () => {
 
       if (editingRoom) {
         await axios.put(`http://localhost:3000/rooms/${editingRoom.id}`, roomData, config);
-        setSuccess("Room updated successfully!");
+        Swal.fire({
+          icon: 'success',
+          title: 'Room Updated!',
+          text: 'Room updated successfully!',
+          confirmButtonColor: '#4caf50'
+        });
       } else {
         await axios.post("http://localhost:3000/rooms", roomData, config);
-        setSuccess("Room created successfully!");
+        Swal.fire({
+          icon: 'success',
+          title: 'Room Created!',
+          text: 'Room created successfully!',
+          confirmButtonColor: '#4caf50'
+        });
       }
 
       fetchRooms();
       handleCloseRoomDialog();
     } catch (error: any) {
       console.error("Error saving room:", error);
-      setError(error.response?.data?.error || "Failed to save room");
+      Swal.fire({
+        icon: 'error',
+        title: 'Save Failed',
+        text: error.response?.data?.error || "Failed to save room",
+        confirmButtonColor: '#f44336'
+      });
     }
   };
 
   const handleDeleteRoom = async (roomId: number) => {
     const room = rooms.find(r => r.id === roomId);
-    if (!window.confirm(`Are you sure you want to delete ${room?.name}? This action cannot be undone.`)) {
+
+
+    const result = await Swal.fire({
+      title: 'Delete Room?',
+      html: `Are you sure you want to delete <strong>${room?.name}</strong>?<br><br>This action cannot be undone.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#f44336',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: 'Yes, Delete Room',
+      cancelButtonText: 'Cancel',
+      reverseButtons: true,
+      focusCancel: true
+    });
+
+    if (!result.isConfirmed) {
       return;
     }
 
@@ -301,13 +445,242 @@ const AdminDashboard: React.FC = () => {
       };
 
       await axios.delete(`http://localhost:3000/rooms/${roomId}`, config);
-      setSuccess("Room deleted successfully!");
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Room Deleted!',
+        text: 'Room deleted successfully!',
+        confirmButtonColor: '#4caf50'
+      });
+
       fetchRooms();
     } catch (error: any) {
       console.error("Error deleting room:", error);
-      setError(error.response?.data?.error || "Failed to delete room");
+      Swal.fire({
+        icon: 'error',
+        title: 'Delete Failed',
+        text: error.response?.data?.error || "Failed to delete room",
+        confirmButtonColor: '#f44336'
+      });
     }
   };
+
+  const handleConfirmReservation = async (reservationId: number) => {
+    try {
+      const token = localStorage.getItem("accessToken");
+      const config = {
+        headers: { Authorization: `Bearer ${token}` }
+      };
+
+      await axios.put(`http://localhost:3000/reservations/${reservationId}`,
+        { status: "confirmed" },
+        config
+      );
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Booking Confirmed!',
+        text: 'Booking has been successfully confirmed.',
+        confirmButtonColor: '#4caf50'
+      });
+
+      fetchReservations();
+    } catch (error: any) {
+      console.error("Error confirming reservation:", error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Confirmation Failed',
+        text: error.response?.data?.error || "Failed to confirm reservation",
+        confirmButtonColor: '#f44336'
+      });
+    }
+  };
+
+  const handleCancelReservation = async (reservationId: number) => {
+    const result = await Swal.fire({
+      title: 'Cancel Booking?',
+      text: 'Are you sure you want to cancel this booking?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#f44336',
+      cancelButtonColor: '#2196f3',
+      confirmButtonText: 'Yes, cancel it!',
+      cancelButtonText: 'Keep booking'
+    });
+
+    if (result.isConfirmed) {
+      try {
+        const token = localStorage.getItem("accessToken");
+        const config = {
+          headers: { Authorization: `Bearer ${token}` }
+        };
+
+        await axios.put(`http://localhost:3000/reservations/${reservationId}`,
+          { status: "cancelled" },
+          config
+        );
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Booking Cancelled!',
+          text: 'Booking has been successfully cancelled.',
+          confirmButtonColor: '#4caf50'
+        });
+
+        fetchReservations();
+        fetchCanceledBookings();
+      } catch (error: any) {
+        console.error("Error cancelling reservation:", error);
+        Swal.fire({
+          icon: 'error',
+          title: 'Cancellation Failed',
+          text: error.response?.data?.error || "Failed to cancel reservation",
+          confirmButtonColor: '#f44336'
+        });
+      }
+    }
+  };
+
+
+  const fetchAdminProfile = async () => {
+    try {
+      const token = localStorage.getItem("accessToken");
+      const response = await axios.get("http://localhost:3000/protected/profile", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setAdminProfile(response.data);
+    } catch (error: any) {
+      console.error("Error fetching admin profile:", error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Failed to Load Profile',
+        text: 'Unable to fetch your profile information',
+        confirmButtonColor: '#f44336'
+      });
+    }
+  };
+
+  const handleEditProfile = () => {
+    if (adminProfile) {
+      setProfileEditData(adminProfile);
+      setEditingProfile(true);
+    }
+  };
+
+  const handleCancelProfileEdit = () => {
+    setEditingProfile(false);
+    setProfileEditData({});
+  };
+
+  const handleSaveProfile = async () => {
+    if (!adminProfile) return;
+
+    setProfileSaving(true);
+    try {
+      const token = localStorage.getItem("accessToken");
+      const response = await axios.put("http://localhost:3000/protected/profile", profileEditData, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      setAdminProfile(response.data.user);
+      setEditingProfile(false);
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Profile Updated!',
+        text: 'Your profile has been successfully updated.',
+        confirmButtonColor: '#4caf50'
+      });
+    } catch (error: any) {
+      console.error("Error updating profile:", error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Update Failed',
+        text: error.response?.data?.error || "Failed to update profile",
+        confirmButtonColor: '#f44336'
+      });
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
+  const handleProfileInputChange = (field: keyof User, value: string) => {
+    setProfileEditData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handlePasswordChange = async () => {
+    if (!passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Missing Information',
+        text: 'Please fill in all password fields',
+        confirmButtonColor: '#f44336'
+      });
+      return;
+    }
+
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Passwords Don\'t Match',
+        text: 'New password and confirmation password must match',
+        confirmButtonColor: '#f44336'
+      });
+      return;
+    }
+
+    if (passwordData.newPassword.length < 6) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Password Too Short',
+        text: 'New password must be at least 6 characters long',
+        confirmButtonColor: '#f44336'
+      });
+      return;
+    }
+
+    setChangingPassword(true);
+    try {
+      const token = localStorage.getItem("accessToken");
+      await axios.put("http://localhost:3000/protected/change-password", {
+        currentPassword: passwordData.currentPassword,
+        newPassword: passwordData.newPassword
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      setPasswordDialogOpen(false);
+      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Password Changed!',
+        text: 'Your password has been successfully updated.',
+        confirmButtonColor: '#4caf50'
+      });
+    } catch (error: any) {
+      console.error("Error changing password:", error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Password Change Failed',
+        text: error.response?.data?.error || "Failed to change password",
+        confirmButtonColor: '#f44336'
+      });
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
+  const togglePasswordVisibility = (field: 'current' | 'new' | 'confirm') => {
+    setShowPasswords(prev => ({ ...prev, [field]: !prev[field] }));
+  };
+
+
+  useEffect(() => {
+    if (activeTab === "profile") {
+      fetchAdminProfile();
+    }
+  }, [activeTab]);
 
   return (
     <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)" }}>
@@ -418,7 +791,7 @@ const AdminDashboard: React.FC = () => {
               <Typography sx={{ display: { xs: "none", md: "block" } }}>ROOMS</Typography>
             </Button>
             <Button
-              onClick={() => setActiveTab("reservations")}
+              onClick={() => setActiveTab("bookings")}
               startIcon={<ReservationIcon />}
               sx={{
                 color: "white",
@@ -426,16 +799,74 @@ const AdminDashboard: React.FC = () => {
                 py: 1.5,
                 px: 2,
                 borderRadius: 2,
-                bgcolor: activeTab === "reservations" ? "rgba(255,255,255,0.2)" : "transparent",
+                bgcolor: activeTab === "bookings" ? "rgba(255,255,255,0.2)" : "transparent",
                 "&:hover": { bgcolor: "rgba(255,255,255,0.1)" },
                 transition: "all 0.3s ease",
               }}
             >
-              <Typography sx={{ display: { xs: "none", md: "block" } }}>RESERVATIONS</Typography>
+              <Box sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", gap: 1 }}>
+                <Chip
+                  label={reservations.length}
+                  size="small"
+                  sx={{
+                    bgcolor: "rgba(255,255,255,0.2)",
+                    color: "white",
+                    fontWeight: "bold",
+                    minWidth: "24px",
+                    height: "20px",
+                  }}
+                />
+                <Typography>Bookings</Typography>
+              </Box>
+            </Button>
+            <Button
+              onClick={() => setActiveTab("canceled-bookings")}
+              startIcon={<DeleteIcon />}
+              sx={{
+                color: "white",
+                justifyContent: { xs: "center", md: "flex-start" },
+                py: 1.5,
+                px: 2,
+                borderRadius: 2,
+                bgcolor: activeTab === "canceled-bookings" ? "rgba(255,255,255,0.2)" : "transparent",
+                "&:hover": { bgcolor: "rgba(255,255,255,0.1)" },
+                transition: "all 0.3s ease",
+              }}
+            >
+              <Box sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", gap: 1 }}>
+                <Chip
+                  label={canceledBookings.length}
+                  size="small"
+                  sx={{
+                    bgcolor: "rgba(255,255,255,0.2)",
+                    color: "white",
+                    fontWeight: "bold",
+                    minWidth: "24px",
+                    height: "20px",
+                  }}
+                />
+                <Typography>Canceled</Typography>
+              </Box>
+            </Button>
+            <Button
+              onClick={() => setActiveTab("profile")}
+              startIcon={<PersonIcon />}
+              sx={{
+                color: "white",
+                justifyContent: { xs: "center", md: "flex-start" },
+                py: 1.5,
+                px: 2,
+                borderRadius: 2,
+                bgcolor: activeTab === "profile" ? "rgba(255,255,255,0.2)" : "transparent",
+                "&:hover": { bgcolor: "rgba(255,255,255,0.1)" },
+                transition: "all 0.3s ease",
+              }}
+            >
+              <Typography sx={{ display: { xs: "none", md: "block" } }}>Profile</Typography>
             </Button>
           </Box>
 
-          {}
+
           <Box sx={{ mt: "auto", p: 1 }}>
             <Button
               onClick={handleLogout}
@@ -623,20 +1054,7 @@ const AdminDashboard: React.FC = () => {
                 </Box>
               )}
 
-              {error && (
-                <Paper sx={{
-                  p: 3,
-                  mb: 3,
-                  bgcolor: "#ffebee",
-                  border: "1px solid #f44336",
-                  borderRadius: 3,
-                  boxShadow: "0 4px 16px rgba(244, 67, 54, 0.1)"
-                }}>
-                  <Typography color="error" variant="h6">
-                    {error}
-                  </Typography>
-                </Paper>
-              )}
+
 
               {users.length === 0 && !loading ? (
                 <Paper sx={{
@@ -893,16 +1311,7 @@ const AdminDashboard: React.FC = () => {
                 </Box>
               </Paper>
 
-              {error && (
-                <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }} onClose={() => setError(null)}>
-                  {error}
-                </Alert>
-              )}
-              {success && (
-                <Alert severity="success" sx={{ mb: 3, borderRadius: 2 }} onClose={() => setSuccess(null)}>
-                  {success}
-                </Alert>
-              )}
+
 
               {}
               <Box sx={{ mb: 3, display: "flex", justifyContent: "flex-end" }}>
@@ -1050,26 +1459,7 @@ const AdminDashboard: React.FC = () => {
                           </Box>
 
                           {}
-                          <Box sx={{ display: "flex", gap: 1, justifyContent: "space-between" }}>
-                            <Button
-                              variant="outlined"
-                              size="small"
-                              startIcon={<VisibilityIcon />}
-                              sx={{
-                                borderRadius: 2,
-                                flex: 1,
-                                fontSize: "0.7rem",
-                                py: 0.5,
-                                borderColor: "#1e3c72",
-                                color: "#1e3c72",
-                                "&:hover": {
-                                  borderColor: "#2a5298",
-                                  bgcolor: "rgba(30, 60, 114, 0.05)",
-                                }
-                              }}
-                            >
-                              View
-                            </Button>
+                          <Box sx={{ display: "flex", gap: 1, justifyContent: "flex-end" }}>
                             <IconButton
                               onClick={() => handleOpenRoomDialog(room)}
                               size="small"
@@ -1109,20 +1499,28 @@ const AdminDashboard: React.FC = () => {
           </Fade>
         )}
 
-        {}
-        {activeTab === "reservations" && (
+
+        {activeTab === "bookings" && (
           <Fade in={true} timeout={500}>
             <Box>
-              {error && (
-                <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }} onClose={() => setError(null)}>
-                  {error}
-                </Alert>
-              )}
-              {success && (
-                <Alert severity="success" sx={{ mb: 3, borderRadius: 2 }} onClose={() => setSuccess(null)}>
-                  {success}
-                </Alert>
-              )}
+              <Paper sx={{
+                p: 4,
+                mb: 4,
+                borderRadius: 4,
+                background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                color: "white",
+                position: "relative",
+                overflow: "hidden",
+              }}>
+                <Box sx={{ position: "relative", zIndex: 1 }}>
+                  <Typography variant="h3" fontWeight="bold" sx={{ mb: 1 }}>
+                    Bookings Management
+                  </Typography>
+                  <Typography variant="h6" sx={{ opacity: 0.9 }}>
+                    {reservations.length} active bookings in the system
+                  </Typography>
+                </Box>
+              </Paper>
 
               {loading ? (
                 <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
@@ -1187,9 +1585,7 @@ const AdminDashboard: React.FC = () => {
                                   "&:hover": { bgcolor: "#45a049" },
                                   borderRadius: 2,
                                 }}
-                                onClick={() => {
-                                  console.log("Confirm reservation", reservation.id);
-                                }}
+                                onClick={() => handleConfirmReservation(reservation.id)}
                               >
                                 Confirm
                               </Button>
@@ -1207,9 +1603,7 @@ const AdminDashboard: React.FC = () => {
                                   },
                                   borderRadius: 2,
                                 }}
-                                onClick={() => {
-                                  console.log("Cancel reservation", reservation.id);
-                                }}
+                                onClick={() => handleCancelReservation(reservation.id)}
                               >
                                 Cancel
                               </Button>
@@ -1225,7 +1619,283 @@ const AdminDashboard: React.FC = () => {
           </Fade>
         )}
 
-        {/* Modern Edit User Dialog */}
+
+        {activeTab === "canceled-bookings" && (
+          <Fade in={true} timeout={500}>
+            <Box>
+              <Paper sx={{
+                p: 4,
+                mb: 4,
+                borderRadius: 4,
+                background: "linear-gradient(135deg, #f44336 0%, #e57373 100%)",
+                color: "white",
+                position: "relative",
+                overflow: "hidden",
+              }}>
+                <Box sx={{ position: "relative", zIndex: 1 }}>
+                  <Typography variant="h3" fontWeight="bold" sx={{ mb: 1 }}>
+                    Canceled Bookings
+                  </Typography>
+                  <Typography variant="h6" sx={{ opacity: 0.9 }}>
+                    {canceledBookings.length} canceled bookings in the system
+                  </Typography>
+                </Box>
+              </Paper>
+
+              {loading ? (
+                <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3, justifyContent: "center" }}>
+                  <CircularProgress size={32} sx={{ color: "#1e3c72" }} />
+                  <Typography variant="h6" color="#1e3c72">Loading canceled bookings...</Typography>
+                </Box>
+              ) : (
+                <Grid container spacing={3}>
+                  {canceledBookings.map((booking: any) => (
+                    <Grid item xs={12} md={6} lg={4} key={booking.id}>
+                      <Card sx={{
+                        borderRadius: 4,
+                        boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
+                        transition: "all 0.3s ease",
+                        "&:hover": { transform: "translateY(-4px)", boxShadow: "0 16px 48px rgba(0,0,0,0.15)" },
+                        border: "2px solid #ffebee"
+                      }}>
+                        <CardContent sx={{ p: 3 }}>
+                          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 2 }}>
+                            <Box sx={{ display: "flex", alignItems: "center" }}>
+                              <DeleteIcon sx={{ fontSize: 24, color: "#f44336", mr: 1.5 }} />
+                              <Box>
+                                <Typography variant="h6" fontWeight="bold">
+                                  {booking.room_name}
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                  {booking.first_name} {booking.last_name}
+                                </Typography>
+                              </Box>
+                            </Box>
+                            <Chip
+                              label="CANCELLED"
+                              size="small"
+                              sx={{
+                                bgcolor: "#ffebee",
+                                color: "#c62828",
+                                fontWeight: "bold",
+                              }}
+                            />
+                          </Box>
+                          <Typography variant="body2" sx={{ mb: 1 }}>
+                            <strong>Start:</strong> {new Date(booking.start_time).toLocaleString()}
+                          </Typography>
+                          <Typography variant="body2" sx={{ mb: 1 }}>
+                            <strong>End:</strong> {new Date(booking.end_time).toLocaleString()}
+                          </Typography>
+                          <Typography variant="body2" sx={{ mb: 2 }}>
+                            <strong>Purpose:</strong> {booking.purpose || "No purpose specified"}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            Booking ID: {booking.id}
+                          </Typography>
+                        </CardContent>
+                      </Card>
+                    </Grid>
+                  ))}
+                </Grid>
+              )}
+            </Box>
+          </Fade>
+        )}
+
+
+        {activeTab === "profile" && (
+          <Fade in={true} timeout={500}>
+            <Box>
+              <Paper sx={{
+                p: 4,
+                mb: 4,
+                borderRadius: 4,
+                background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                color: "white",
+                position: "relative",
+                overflow: "hidden",
+              }}>
+                <Box sx={{ position: "relative", zIndex: 1 }}>
+                  <Typography variant="h3" fontWeight="bold" sx={{ mb: 1 }}>
+                    Admin Profile
+                  </Typography>
+                  <Typography variant="h6" sx={{ opacity: 0.9 }}>
+                    Manage your account information and settings
+                  </Typography>
+                </Box>
+              </Paper>
+
+              {adminProfile && (
+                <Card sx={{
+                  borderRadius: 4,
+                  boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
+                  overflow: "hidden"
+                }}>
+                  <CardContent sx={{ p: 4 }}>
+                    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
+                      <Typography variant="h5" fontWeight="bold" sx={{ color: "#1e3c72" }}>
+                        Account Information
+                      </Typography>
+                      {!editingProfile ? (
+                        <Box sx={{ display: "flex", gap: 1 }}>
+                          <Button
+                            variant="outlined"
+                            startIcon={<LockIcon />}
+                            onClick={() => setPasswordDialogOpen(true)}
+                            sx={{
+                              borderRadius: 3,
+                              borderColor: "#ff9800",
+                              color: "#ff9800",
+                              "&:hover": {
+                                borderColor: "#f57c00",
+                                backgroundColor: "rgba(255, 152, 0, 0.04)",
+                              },
+                            }}
+                          >
+                            Change Password
+                          </Button>
+                          <Button
+                            variant="contained"
+                            startIcon={<EditIcon />}
+                            onClick={handleEditProfile}
+                            sx={{
+                              borderRadius: 3,
+                              background: "linear-gradient(45deg, #1e3c72, #2a5298)",
+                              "&:hover": {
+                                background: "linear-gradient(45deg, #2a5298, #1e3c72)",
+                                transform: "scale(1.05)",
+                              },
+                              transition: "all 0.2s ease",
+                            }}
+                          >
+                            Edit Profile
+                          </Button>
+                        </Box>
+                      ) : (
+                        <Box sx={{ display: "flex", gap: 1 }}>
+                          <Button
+                            variant="outlined"
+                            startIcon={<CancelIcon />}
+                            onClick={handleCancelProfileEdit}
+                            sx={{ borderRadius: 2 }}
+                          >
+                            Cancel
+                          </Button>
+                          <Button
+                            variant="contained"
+                            startIcon={<SaveIcon />}
+                            onClick={handleSaveProfile}
+                            disabled={profileSaving}
+                            sx={{
+                              borderRadius: 2,
+                              background: "linear-gradient(45deg, #4caf50, #66bb6a)",
+                              "&:hover": {
+                                background: "linear-gradient(45deg, #66bb6a, #4caf50)",
+                              },
+                            }}
+                          >
+                            {profileSaving ? "Saving..." : "Save"}
+                          </Button>
+                        </Box>
+                      )}
+                    </Box>
+
+                    <Grid container spacing={3}>
+                      <Grid item xs={12} sm={6}>
+                        <TextField
+                          fullWidth
+                          label="First Name"
+                          value={editingProfile ? (profileEditData.first_name || '') : adminProfile.first_name}
+                          onChange={(e) => handleProfileInputChange('first_name', e.target.value)}
+                          disabled={!editingProfile}
+                          variant={editingProfile ? "outlined" : "filled"}
+                          sx={{ mb: 2 }}
+                        />
+                      </Grid>
+                      <Grid item xs={12} sm={6}>
+                        <TextField
+                          fullWidth
+                          label="Last Name"
+                          value={editingProfile ? (profileEditData.last_name || '') : adminProfile.last_name}
+                          onChange={(e) => handleProfileInputChange('last_name', e.target.value)}
+                          disabled={!editingProfile}
+                          variant={editingProfile ? "outlined" : "filled"}
+                          sx={{ mb: 2 }}
+                        />
+                      </Grid>
+                      <Grid item xs={12} sm={6}>
+                        <TextField
+                          fullWidth
+                          label="Email"
+                          value={editingProfile ? (profileEditData.email || '') : adminProfile.email}
+                          onChange={(e) => handleProfileInputChange('email', e.target.value)}
+                          disabled={!editingProfile}
+                          variant={editingProfile ? "outlined" : "filled"}
+                          sx={{ mb: 2 }}
+                        />
+                      </Grid>
+                      <Grid item xs={12} sm={6}>
+                        <TextField
+                          fullWidth
+                          label="Username"
+                          value={editingProfile ? (profileEditData.username || '') : adminProfile.username}
+                          onChange={(e) => handleProfileInputChange('username', e.target.value)}
+                          disabled={!editingProfile}
+                          variant={editingProfile ? "outlined" : "filled"}
+                          sx={{ mb: 2 }}
+                        />
+                      </Grid>
+                      <Grid item xs={12} sm={6}>
+                        <TextField
+                          fullWidth
+                          label="Phone Number"
+                          value={editingProfile ? (profileEditData.num_tel || '') : (adminProfile.num_tel || '')}
+                          onChange={(e) => handleProfileInputChange('num_tel', e.target.value)}
+                          disabled={!editingProfile}
+                          variant={editingProfile ? "outlined" : "filled"}
+                          sx={{ mb: 2 }}
+                        />
+                      </Grid>
+                      <Grid item xs={12} sm={6}>
+                        <TextField
+                          fullWidth
+                          label="Company"
+                          value={editingProfile ? (profileEditData.entreprise || '') : (adminProfile.entreprise || '')}
+                          onChange={(e) => handleProfileInputChange('entreprise', e.target.value)}
+                          disabled={!editingProfile}
+                          variant={editingProfile ? "outlined" : "filled"}
+                          sx={{ mb: 2 }}
+                        />
+                      </Grid>
+                      <Grid item xs={12}>
+                        <Box sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 2,
+                          p: 2,
+                          bgcolor: "#f5f5f5",
+                          borderRadius: 2
+                        }}>
+                          <Chip
+                            label={adminProfile.role.toUpperCase()}
+                            color="primary"
+                            sx={{ fontWeight: "bold" }}
+                          />
+                          <Typography variant="body2" color="text.secondary">
+                            Account created: {new Date(adminProfile.created_at).toLocaleDateString()}
+                          </Typography>
+                        </Box>
+                      </Grid>
+                    </Grid>
+                  </CardContent>
+                </Card>
+              )}
+            </Box>
+          </Fade>
+        )}
+
+
         <Dialog
           open={!!editingUser}
           onClose={() => setEditingUser(null)}
@@ -1446,11 +2116,6 @@ const AdminDashboard: React.FC = () => {
           </Box>
 
           <DialogContent sx={{ p: 3 }}>
-            {error && (
-              <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>
-                {error}
-              </Alert>
-            )}
 
             <Grid container spacing={2}>
               <Grid item xs={12} sm={6}>
@@ -1634,6 +2299,113 @@ const AdminDashboard: React.FC = () => {
               }}
             >
               {editingRoom ? "Update Room" : "Create Room"}
+            </Button>
+          </DialogActions>
+        </Dialog>
+
+
+        <Dialog
+          open={passwordDialogOpen}
+          onClose={() => setPasswordDialogOpen(false)}
+          maxWidth="sm"
+          fullWidth
+        >
+          <DialogTitle sx={{
+            background: "linear-gradient(45deg, #ff9800, #ffb74d)",
+            color: "white",
+            fontWeight: "bold"
+          }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <LockIcon />
+              Change Password
+            </Box>
+          </DialogTitle>
+          <DialogContent sx={{ pt: 3 }}>
+            <TextField
+              fullWidth
+              label="Current Password"
+              type={showPasswords.current ? "text" : "password"}
+              value={passwordData.currentPassword}
+              onChange={(e) => setPasswordData(prev => ({ ...prev, currentPassword: e.target.value }))}
+              margin="normal"
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => togglePasswordVisibility('current')}
+                      edge="end"
+                    >
+                      {showPasswords.current ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
+            <TextField
+              fullWidth
+              label="New Password"
+              type={showPasswords.new ? "text" : "password"}
+              value={passwordData.newPassword}
+              onChange={(e) => setPasswordData(prev => ({ ...prev, newPassword: e.target.value }))}
+              margin="normal"
+              helperText="Must be at least 6 characters long"
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => togglePasswordVisibility('new')}
+                      edge="end"
+                    >
+                      {showPasswords.new ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
+            <TextField
+              fullWidth
+              label="Confirm New Password"
+              type={showPasswords.confirm ? "text" : "password"}
+              value={passwordData.confirmPassword}
+              onChange={(e) => setPasswordData(prev => ({ ...prev, confirmPassword: e.target.value }))}
+              margin="normal"
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => togglePasswordVisibility('confirm')}
+                      edge="end"
+                    >
+                      {showPasswords.confirm ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
+          </DialogContent>
+          <DialogActions sx={{ p: 3, gap: 1 }}>
+            <Button
+              onClick={() => {
+                setPasswordDialogOpen(false);
+                setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+              }}
+              sx={{ borderRadius: 2 }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handlePasswordChange}
+              variant="contained"
+              disabled={changingPassword}
+              sx={{
+                borderRadius: 2,
+                background: "linear-gradient(45deg, #ff9800, #ffb74d)",
+                "&:hover": {
+                  background: "linear-gradient(45deg, #ffb74d, #ff9800)",
+                },
+              }}
+            >
+              {changingPassword ? "Changing..." : "Change Password"}
             </Button>
           </DialogActions>
         </Dialog>

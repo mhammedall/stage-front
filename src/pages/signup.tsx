@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import Swal from 'sweetalert2';
 
 const Signup: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -9,7 +10,6 @@ const Signup: React.FC = () => {
     username: "",
     password: "",
     confirmPassword: "",
-    role: "user",
     num_tel: "",
     entreprise: ""
   });
@@ -66,7 +66,7 @@ const Signup: React.FC = () => {
           email: formData.email,
           username: formData.username,
           password: formData.password,
-          role: formData.role,
+          role: "user", 
           num_tel: formData.num_tel,
           entreprise: formData.entreprise
         })
@@ -77,8 +77,14 @@ const Signup: React.FC = () => {
       if (!response.ok) {
         setErrors({ api: data.error || "Registration failed" });
       } else {
-        alert("User registered successfully!");
-        navigate("/login");
+        Swal.fire({
+          icon: 'success',
+          title: 'Registration Successful!',
+          text: 'Your account has been created successfully. You can now log in.',
+          confirmButtonColor: '#4caf50'
+        }).then(() => {
+          navigate("/login");
+        });
       }
     } catch (error) {
       setErrors({ api: "Something went wrong. Please try again." });
@@ -90,14 +96,14 @@ const Signup: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center px-4"
+      className="min-h-screen flex items-center justify-center px-4 py-8"
       style={{
         background: "linear-gradient(135deg, #0D47A1 0%, #1976D2 50%, #42A5F5 100%)",
         color: "white",
       }}
     >
-      <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-8">
-        <h2 className="text-3xl font-extrabold text-gray-900 mb-6 text-center">
+      <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-6 sm:p-8 mx-4">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-4 sm:mb-6 text-center">
           Create an account
         </h2>
         {errors.api && (
@@ -105,8 +111,8 @@ const Signup: React.FC = () => {
         )}
         <form onSubmit={handleSubmit} noValidate>
           {}
-          <div className="mb-4">
-            <label htmlFor="first_name" className="block text-gray-700 font-semibold mb-2">
+          <div className="mb-3 sm:mb-4">
+            <label htmlFor="first_name" className="block text-gray-700 font-semibold mb-1 sm:mb-2 text-sm sm:text-base">
               First Name
             </label>
             <input
@@ -115,17 +121,17 @@ const Signup: React.FC = () => {
               type="text"
               value={formData.first_name}
               onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-md text-black focus:outline-none focus:ring-2 ${
+              className={`w-full px-3 sm:px-4 py-2 sm:py-3 border rounded-md text-black focus:outline-none focus:ring-2 text-sm sm:text-base ${
                 errors.first_name ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-blue-600"
               }`}
               placeholder="John"
             />
-            {errors.first_name && <p className="text-red-600 mt-1 text-sm">{errors.first_name}</p>}
+            {errors.first_name && <p className="text-red-600 mt-1 text-xs sm:text-sm">{errors.first_name}</p>}
           </div>
 
           {}
-          <div className="mb-4">
-            <label htmlFor="last_name" className="block text-gray-700 font-semibold mb-2">
+          <div className="mb-3 sm:mb-4">
+            <label htmlFor="last_name" className="block text-gray-700 font-semibold mb-1 sm:mb-2 text-sm sm:text-base">
               Last Name
             </label>
             <input
@@ -134,17 +140,17 @@ const Signup: React.FC = () => {
               type="text"
               value={formData.last_name}
               onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-md text-black focus:outline-none focus:ring-2 ${
+              className={`w-full px-3 sm:px-4 py-2 sm:py-3 border rounded-md text-black focus:outline-none focus:ring-2 text-sm sm:text-base ${
                 errors.last_name ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-blue-600"
               }`}
               placeholder="Doe"
             />
-            {errors.last_name && <p className="text-red-600 mt-1 text-sm">{errors.last_name}</p>}
+            {errors.last_name && <p className="text-red-600 mt-1 text-xs sm:text-sm">{errors.last_name}</p>}
           </div>
 
           {}
-          <div className="mb-4">
-            <label htmlFor="email" className="block text-gray-700 font-semibold mb-2">
+          <div className="mb-3 sm:mb-4">
+            <label htmlFor="email" className="block text-gray-700 font-semibold mb-1 sm:mb-2 text-sm sm:text-base">
               Email address
             </label>
             <input
@@ -153,17 +159,17 @@ const Signup: React.FC = () => {
               type="email"
               value={formData.email}
               onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-md text-black focus:outline-none focus:ring-2 ${
+              className={`w-full px-3 sm:px-4 py-2 sm:py-3 border rounded-md text-black focus:outline-none focus:ring-2 text-sm sm:text-base ${
                 errors.email ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-blue-600"
               }`}
               placeholder="you@example.com"
             />
-            {errors.email && <p className="text-red-600 mt-1 text-sm">{errors.email}</p>}
+            {errors.email && <p className="text-red-600 mt-1 text-xs sm:text-sm">{errors.email}</p>}
           </div>
 
           {}
-          <div className="mb-4">
-            <label htmlFor="username" className="block text-gray-700 font-semibold mb-2">
+          <div className="mb-3 sm:mb-4">
+            <label htmlFor="username" className="block text-gray-700 font-semibold mb-1 sm:mb-2 text-sm sm:text-base">
               Username
             </label>
             <input
@@ -172,17 +178,17 @@ const Signup: React.FC = () => {
               type="text"
               value={formData.username}
               onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-md text-black focus:outline-none focus:ring-2 ${
+              className={`w-full px-3 sm:px-4 py-2 sm:py-3 border rounded-md text-black focus:outline-none focus:ring-2 text-sm sm:text-base ${
                 errors.username ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-blue-600"
               }`}
               placeholder="johndoe123"
             />
-            {errors.username && <p className="text-red-600 mt-1 text-sm">{errors.username}</p>}
+            {errors.username && <p className="text-red-600 mt-1 text-xs sm:text-sm">{errors.username}</p>}
           </div>
 
           {}
-          <div className="mb-4">
-            <label htmlFor="password" className="block text-gray-700 font-semibold mb-2">
+          <div className="mb-3 sm:mb-4">
+            <label htmlFor="password" className="block text-gray-700 font-semibold mb-1 sm:mb-2 text-sm sm:text-base">
               Password
             </label>
             <input
@@ -191,17 +197,17 @@ const Signup: React.FC = () => {
               type="password"
               value={formData.password}
               onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-md text-black focus:outline-none focus:ring-2 ${
+              className={`w-full px-3 sm:px-4 py-2 sm:py-3 border rounded-md text-black focus:outline-none focus:ring-2 text-sm sm:text-base ${
                 errors.password ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-blue-600"
               }`}
               placeholder="At least 6 characters"
             />
-            {errors.password && <p className="text-red-600 mt-1 text-sm">{errors.password}</p>}
+            {errors.password && <p className="text-red-600 mt-1 text-xs sm:text-sm">{errors.password}</p>}
           </div>
 
           {}
-          <div className="mb-4">
-            <label htmlFor="confirmPassword" className="block text-gray-700 font-semibold mb-2">
+          <div className="mb-3 sm:mb-4">
+            <label htmlFor="confirmPassword" className="block text-gray-700 font-semibold mb-1 sm:mb-2 text-sm sm:text-base">
               Confirm Password
             </label>
             <input
@@ -210,18 +216,18 @@ const Signup: React.FC = () => {
               type="password"
               value={formData.confirmPassword}
               onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-md text-black focus:outline-none focus:ring-2 ${
+              className={`w-full px-3 sm:px-4 py-2 sm:py-3 border rounded-md text-black focus:outline-none focus:ring-2 text-sm sm:text-base ${
                 errors.confirmPassword ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-blue-600"
               }`}
               placeholder="Re-enter your password"
             />
-            {errors.confirmPassword && <p className="text-red-600 mt-1 text-sm">{errors.confirmPassword}</p>}
+            {errors.confirmPassword && <p className="text-red-600 mt-1 text-xs sm:text-sm">{errors.confirmPassword}</p>}
           </div>
 
-          {/* Phone Number */}
-          <div className="mb-4">
-            <label htmlFor="num_tel" className="block text-gray-700 font-semibold mb-2">
-              Phone Number
+          {}
+          <div className="mb-3 sm:mb-4">
+            <label htmlFor="num_tel" className="block text-gray-700 font-semibold mb-1 sm:mb-2 text-sm sm:text-base">
+              Phone Number (Optional)
             </label>
             <input
               id="num_tel"
@@ -229,32 +235,15 @@ const Signup: React.FC = () => {
               type="tel"
               value={formData.num_tel}
               onChange={handleChange}
-              className="w-full px-4 py-3 border border-gray-300 rounded-md text-black focus:outline-none focus:ring-2 focus:ring-blue-600"
+              className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-md text-black focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm sm:text-base"
               placeholder="+1 555-1234"
             />
           </div>
 
-          {/* Role Selection */}
-          <div className="mb-4">
-            <label htmlFor="role" className="block text-gray-700 font-semibold mb-2">
-              Account Type
-            </label>
-            <select
-              id="role"
-              name="role"
-              value={formData.role}
-              onChange={handleChange}
-              className="w-full px-4 py-3 border border-gray-300 rounded-md text-black focus:outline-none focus:ring-2 focus:ring-blue-600"
-            >
-              <option value="user">Regular User</option>
-              <option value="admin">Administrator</option>
-            </select>
-          </div>
-
-          {/* Entreprise */}
-          <div className="mb-6">
-            <label htmlFor="entreprise" className="block text-gray-700 font-semibold mb-2">
-              Entreprise
+          {}
+          <div className="mb-4 sm:mb-6">
+            <label htmlFor="entreprise" className="block text-gray-700 font-semibold mb-1 sm:mb-2 text-sm sm:text-base">
+              Company (Optional)
             </label>
             <input
               id="entreprise"
@@ -262,7 +251,7 @@ const Signup: React.FC = () => {
               type="text"
               value={formData.entreprise}
               onChange={handleChange}
-              className="w-full px-4 py-3 border border-gray-300 rounded-md text-black focus:outline-none focus:ring-2 focus:ring-blue-600"
+              className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-md text-black focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm sm:text-base"
               placeholder="Company Name"
             />
           </div>
@@ -271,13 +260,13 @@ const Signup: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-gradient-to-r from-blue-800 to-blue-900 text-white font-semibold py-3 rounded-lg shadow-lg hover:from-blue-900 hover:to-blue-800 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-blue-700 focus:ring-opacity-50"
+            className="w-full bg-gradient-to-r from-blue-800 to-blue-900 text-white font-semibold py-2 sm:py-3 rounded-lg shadow-lg hover:from-blue-900 hover:to-blue-800 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-blue-700 focus:ring-opacity-50 text-sm sm:text-base"
           >
             {loading ? "Signing Up..." : "Sign Up"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-gray-200 text-sm">
+        <p className="mt-4 sm:mt-6 text-center text-gray-200 text-xs sm:text-sm">
           Already have an account?{" "}
           <Link to="/login" className="text-blue-300 hover:underline font-semibold">
             Log in

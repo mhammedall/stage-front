@@ -51,7 +51,7 @@ const Navbar: React.FC = () => {
           py: 1,
         }}
       >
-        {/* Logo */}
+
         <Box
           component={Link}
           to={isAdmin ? "/admindashboard" : "/userdashboard"}
@@ -95,7 +95,7 @@ const Navbar: React.FC = () => {
           </Typography>
         </Box>
 
-        {/* Navigation - All Visible */}
+
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
           <Button
             component={Link}
@@ -139,7 +139,7 @@ const Navbar: React.FC = () => {
             Profile
           </Button>
 
-          {/* User Info */}
+
           <Box sx={{ display: "flex", alignItems: "center", gap: 2, mx: 2 }}>
             <Avatar
               sx={{
