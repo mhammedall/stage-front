@@ -127,7 +127,7 @@ const UserDashboard: React.FC = () => {
         purpose: bookingData.purpose || "",
       };
 
-      const response = await axios.post("http://localhost:3000/reservations", bookingPayload, config);
+      const response = await axios.post("http://localhost:/api/reservations", bookingPayload, config);
 
       Swal.fire({
         icon: 'success',
@@ -175,7 +175,7 @@ const UserDashboard: React.FC = () => {
 
   const fetchRooms = async () => {
     try {
-      const response = await axios.get("http://localhost:3000/rooms");
+      const response = await axios.get("http://localhost:3000/api/rooms");
 
       const roomsData = response.data.map((room: any) => ({
         id: room.id,
@@ -224,7 +224,7 @@ const UserDashboard: React.FC = () => {
         }
       };
 
-      const response = await axios.get("http://localhost:3000/reservations/user", config);
+      const response = await axios.get("http://localhost:3000/api/reservations/user", config);
       const activeBookings = (response.data || []).filter((booking: any) => booking.status !== 'cancelled');
       setUserBookings(activeBookings);
     } catch (error: any) {
@@ -259,7 +259,7 @@ const UserDashboard: React.FC = () => {
       };
 
       console.log("Fetching canceled bookings..."); 
-      const response = await axios.get("http://localhost:3000/reservations/user", config);
+      const response = await axios.get("http://localhost:3000/api/reservations/user", config);
       console.log("Canceled bookings response:", response.data); 
 
       
@@ -319,7 +319,7 @@ const UserDashboard: React.FC = () => {
       };
 
       console.log(`Fetching reservations for room ${roomId}...`);
-      const response = await axios.get(`http://localhost:3000/reservations/room/${roomId}`, config);
+      const response = await axios.get(`http://localhost:3000/api/reservations/room/${roomId}`, config);
       console.log("Room reservations response:", response.data);
 
       const reservations = response.data || [];
@@ -404,7 +404,7 @@ const UserDashboard: React.FC = () => {
           }
         };
 
-        await axios.delete(`http://localhost:3000/reservations/${bookingId}`, config);
+        await axios.delete(`http://localhost:3000/api/reservations/${bookingId}`, config);
 
         Swal.fire({
           icon: 'success',

@@ -76,7 +76,7 @@ const BookingDialog: React.FC<BookingDialogProps> = ({
         purpose: purpose || "",
       };
 
-      await axios.post("http://localhost:3000/reservations", bookingPayload, config);
+      await axios.post("http://localhost:3000/api/reservations", bookingPayload, config);
       
       onBookingSuccess();
       onClose();

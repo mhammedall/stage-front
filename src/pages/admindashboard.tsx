@@ -138,7 +138,7 @@ const AdminDashboard: React.FC = () => {
       const token = localStorage.getItem("accessToken");
       if (!token) throw new Error("Access token missing");
 
-      const response = await axios.get("http://localhost:3000/users", {
+      const response = await axios.get("http://localhost:3000/api/users", {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -159,7 +159,7 @@ const AdminDashboard: React.FC = () => {
   const fetchRooms = async () => {
     setLoading(true);
     try {
-      const response = await axios.get("http://localhost:3000/rooms");
+      const response = await axios.get("http://localhost:3000/api/rooms");
       setRooms(response.data);
     } catch (error) {
       console.error("Error fetching rooms:", error);
@@ -180,7 +180,7 @@ const AdminDashboard: React.FC = () => {
       const token = localStorage.getItem("accessToken");
       if (!token) throw new Error("Access token missing");
 
-      const response = await axios.get("http://localhost:3000/reservations", {
+      const response = await axios.get("http://localhost:3000/api/reservations", {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -205,7 +205,7 @@ const AdminDashboard: React.FC = () => {
       const token = localStorage.getItem("accessToken");
       if (!token) throw new Error("Access token missing");
 
-      const response = await axios.get("http://localhost:3000/reservations", {
+      const response = await axios.get("http://localhost:3000/api/reservations", {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -242,7 +242,7 @@ const AdminDashboard: React.FC = () => {
 
     try {
       const token = localStorage.getItem("accessToken");
-      await axios.delete(`http://localhost:3000/users/${id}`, {
+      await axios.delete(`http://localhost:3000/api/users/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -294,7 +294,7 @@ const AdminDashboard: React.FC = () => {
     try {
       const token = localStorage.getItem("accessToken");
       const response = await axios.put(
-        `http://localhost:3000/users/${editingUser.id}`,
+        `http://localhost:3000/api/users/${editingUser.id}`,
         editData,
         {
           headers: { Authorization: `Bearer ${token}` },
@@ -387,7 +387,7 @@ const AdminDashboard: React.FC = () => {
       };
 
       if (editingRoom) {
-        await axios.put(`http://localhost:3000/rooms/${editingRoom.id}`, roomData, config);
+        await axios.put(`http://localhost:3000/api/rooms/${editingRoom.id}`, roomData, config);
         Swal.fire({
           icon: 'success',
           title: 'Room Updated!',
@@ -395,7 +395,7 @@ const AdminDashboard: React.FC = () => {
           confirmButtonColor: '#4caf50'
         });
       } else {
-        await axios.post("http://localhost:3000/rooms", roomData, config);
+        await axios.post("http://localhost:3000/api/rooms", roomData, config);
         Swal.fire({
           icon: 'success',
           title: 'Room Created!',
@@ -444,7 +444,7 @@ const AdminDashboard: React.FC = () => {
         headers: { Authorization: `Bearer ${token}` }
       };
 
-      await axios.delete(`http://localhost:3000/rooms/${roomId}`, config);
+      await axios.delete(`http://localhost:3000/api/rooms/${roomId}`, config);
 
       Swal.fire({
         icon: 'success',
@@ -472,7 +472,7 @@ const AdminDashboard: React.FC = () => {
         headers: { Authorization: `Bearer ${token}` }
       };
 
-      await axios.put(`http://localhost:3000/reservations/${reservationId}`,
+      await axios.put(`http://localhost:3000/api/reservations/${reservationId}`,
         { status: "confirmed" },
         config
       );
@@ -515,7 +515,7 @@ const AdminDashboard: React.FC = () => {
           headers: { Authorization: `Bearer ${token}` }
         };
 
-        await axios.put(`http://localhost:3000/reservations/${reservationId}`,
+        await axios.put(`http://localhost:3000/api/reservations/${reservationId}`,
           { status: "cancelled" },
           config
         );
@@ -545,7 +545,7 @@ const AdminDashboard: React.FC = () => {
   const fetchAdminProfile = async () => {
     try {
       const token = localStorage.getItem("accessToken");
-      const response = await axios.get("http://localhost:3000/protected/profile", {
+      const response = await axios.get("http://localhost:3000/api/protected/profile", {
         headers: { Authorization: `Bearer ${token}` }
       });
       setAdminProfile(response.data);
@@ -578,7 +578,7 @@ const AdminDashboard: React.FC = () => {
     setProfileSaving(true);
     try {
       const token = localStorage.getItem("accessToken");
-      const response = await axios.put("http://localhost:3000/protected/profile", profileEditData, {
+      const response = await axios.put("http://localhost:3000/api/protected/profile", profileEditData, {
         headers: { Authorization: `Bearer ${token}` }
       });
 
@@ -642,7 +642,7 @@ const AdminDashboard: React.FC = () => {
     setChangingPassword(true);
     try {
       const token = localStorage.getItem("accessToken");
-      await axios.put("http://localhost:3000/protected/change-password", {
+      await axios.put("http://localhost:3000/api/protected/change-password", {
         currentPassword: passwordData.currentPassword,
         newPassword: passwordData.newPassword
       }, {
@@ -1008,27 +1008,7 @@ const AdminDashboard: React.FC = () => {
                 </Card>
               </Grid>
 
-              <Grid item xs={12} sm={6} md={3}>
-                <Card sx={{
-                  background: "linear-gradient(135deg, #fa709a 0%, #fee140 100%)",
-                  color: "white",
-                  borderRadius: 3,
-                  transition: "transform 0.3s ease",
-                  "&:hover": { transform: "translateY(-8px)" }
-                }}>
-                  <CardContent>
-                    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                      <Box>
-                        <Typography variant="h4" fontWeight="bold">
-                          {users.filter(u => u.entreprise).length}
-                        </Typography>
-                        <Typography variant="body2">With Company</Typography>
-                      </Box>
-                      <BusinessIcon sx={{ fontSize: 40, opacity: 0.8 }} />
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
+            
             </Grid>
           </Fade>
         )}

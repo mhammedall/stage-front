@@ -12,7 +12,7 @@ import {
   Stack,
   Paper,
 } from "@mui/material";
-import HomeNavbar from "../components/HomeNavbar";
+import HomeNavbar from "../components/Homenavbar";
 import FeatureCarousel from "../components/FeatureCarousel";
 import {
   MeetingRoom,
@@ -28,10 +28,10 @@ import {
 const Home: React.FC = () => {
   return (
     <Box sx={{ minHeight: "100vh", bgcolor: "background.default", color: "text.primary" }}>
-      {/* Navbar */}
+      {}
       <HomeNavbar />
 
-      {/* Hero Section */}
+      {}
       <Box
         sx={{
           minHeight: "100vh",
@@ -43,7 +43,7 @@ const Home: React.FC = () => {
           overflow: "hidden",
         }}
       >
-        {/* Background Pattern */}
+        {}
         <Box
           sx={{
             position: "absolute",
@@ -152,7 +152,7 @@ const Home: React.FC = () => {
             
             <Grid item xs={12} md={6}>
               <Box sx={{ position: "relative", textAlign: "center" }}>
-                {/* Mock Dashboard Preview */}
+                {}
                 <Paper
                   elevation={24}
                   sx={{
@@ -196,7 +196,7 @@ const Home: React.FC = () => {
 
 
 
-      {/* Why Choose Us Section */}
+      {}
       <Box sx={{ py: { xs: 8, md: 12 }, bgcolor: "white" }}>
         <Container maxWidth="lg">
           <Grid container spacing={6} alignItems="center">
@@ -265,9 +265,9 @@ const Home: React.FC = () => {
                     </Box>
                     <Box>
                       <Typography variant="subtitle1" fontWeight="bold">
-                        ReserveHQ Team
+                         Team
                       </Typography>
-                      <Typography variant="body2" sx={{ opacity: 0.8 }}>
+                      <Typography variant="body2" sReserveHQx={{ opacity: 0.8 }}>
                         Workspace Solutions
                       </Typography>
                     </Box>
@@ -279,7 +279,7 @@ const Home: React.FC = () => {
         </Container>
       </Box>
 
-      {/* CTA Section */}
+      {}
       <Box
         sx={{
           py: { xs: 8, md: 12 },
@@ -343,7 +343,7 @@ const Home: React.FC = () => {
         </Container>
       </Box>
 
-      {/* Footer */}
+      {}
       <Box sx={{ py: 6, bgcolor: "#1e293b", color: "white" }}>
         <Container maxWidth="lg">
           <Grid container spacing={4}>

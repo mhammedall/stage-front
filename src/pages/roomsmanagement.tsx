@@ -79,7 +79,7 @@ const RoomsManagement: React.FC = () => {
   const fetchRooms = async () => {
     try {
       setLoading(true);
-      const response = await axios.get("http://localhost:3000/rooms");
+      const response = await axios.get("http://localhost:3000/api/rooms");
       setRooms(response.data);
       setError(null);
     } catch (error) {
@@ -142,10 +142,10 @@ const RoomsManagement: React.FC = () => {
       };
 
       if (editingRoom) {
-        await axios.put(`http://localhost:3000/rooms/${editingRoom.id}`, roomData, config);
+        await axios.put(`http://localhost:3000/api/rooms/${editingRoom.id}`, roomData, config);
         setSuccess("Room updated successfully!");
       } else {
-        await axios.post("http://localhost:3000/rooms", roomData, config);
+        await axios.post("http://localhost:3000/api/rooms", roomData, config);
         setSuccess("Room created successfully!");
       }
 
@@ -168,7 +168,7 @@ const RoomsManagement: React.FC = () => {
         headers: { Authorization: `Bearer ${token}` }
       };
 
-      await axios.delete(`http://localhost:3000/rooms/${roomId}`, config);
+      await axios.delete(`http://localhost:3000/api/rooms/${roomId}`, config);
       setSuccess("Room deleted successfully!");
       fetchRooms();
     } catch (error: any) {

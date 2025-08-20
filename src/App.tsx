@@ -14,12 +14,21 @@ import ForgotPassword from "./pages/forgotpassword";
 import PrivateRoute from "./components/PrivateRoute";
 import AdminRoute from "./components/AdminRoute";
 import ScrollToTop from "./components/ScrollToTop";
+import ResetPassword from "./pages/ResetPassword";
 
 const App: React.FC = () => {
   return (
     <Router>
       <ScrollToTop />
       <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/forgot-password" element={<ForgotPassword/>} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+
         <Route
           path="/admindashboard"
           element={
@@ -28,13 +37,6 @@ const App: React.FC = () => {
             </AdminRoute>
           }
         />
-
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
         
         <Route
           path="/userdashboard"

@@ -85,7 +85,7 @@ const Profile: React.FC = () => {
         return;
       }
 
-      const response = await axios.get("http://localhost:3000/protected/profile", {
+      const response = await axios.get("http://localhost:3000/api/protected/profile", {
         headers: { Authorization: `Bearer ${token}` }
       });
 
@@ -125,7 +125,7 @@ const Profile: React.FC = () => {
     setSaving(true);
     try {
       const token = localStorage.getItem("accessToken");
-      const response = await axios.put("http://localhost:3000/protected/profile", editData, {
+      const response = await axios.put("http://localhost:3000/api/protected/profile", editData, {
         headers: { Authorization: `Bearer ${token}` }
       });
 
@@ -194,7 +194,7 @@ const Profile: React.FC = () => {
     setChangingPassword(true);
     try {
       const token = localStorage.getItem("accessToken");
-      await axios.put("http://localhost:3000/protected/change-password", {
+      await axios.put("http://localhost:3000/api/protected/change-password", {
         currentPassword: passwordData.currentPassword,
         newPassword: passwordData.newPassword
       }, {

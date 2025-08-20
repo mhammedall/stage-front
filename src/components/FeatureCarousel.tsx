@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Typography,
@@ -80,10 +80,16 @@ const FeatureCarousel: React.FC = () => {
     setCurrentIndex((prev) => (prev - 1 + features.length) % features.length);
   };
 
+  useEffect(() => {
+    const interval = setInterval(nextFeature, 5000);
+    return () => clearInterval(interval); 
+  }, []);
+
   const currentFeature = features[currentIndex];
 
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 8, md: 12 } }}>
+      {}
       <Box sx={{ textAlign: "center", mb: 8 }}>
         <Typography
           variant="h3"
@@ -105,7 +111,9 @@ const FeatureCarousel: React.FC = () => {
         </Typography>
       </Box>
 
+      {}
       <Box sx={{ position: 'relative', maxWidth: 800, mx: 'auto' }}>
+        {}
         <Card
           sx={{
             borderRadius: 6,
@@ -142,7 +150,6 @@ const FeatureCarousel: React.FC = () => {
                 }
               }}
             />
-            
             <CardContent sx={{ flex: 1, p: 6, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
               <Box
                 sx={{
@@ -160,27 +167,18 @@ const FeatureCarousel: React.FC = () => {
               >
                 {currentFeature.icon}
               </Box>
-              
               <Typography
                 variant="h4"
                 fontWeight="bold"
                 gutterBottom
-                sx={{
-                  color: "#1e293b",
-                  mb: 3,
-                }}
+                sx={{ color: "#1e293b", mb: 3 }}
               >
                 {currentFeature.title}
               </Typography>
-              
               <Typography
                 variant="body1"
                 color="text.secondary"
-                sx={{
-                  lineHeight: 1.8,
-                  fontSize: "1.1rem",
-                  mb: 4,
-                }}
+                sx={{ lineHeight: 1.8, fontSize: "1.1rem", mb: 4 }}
               >
                 {currentFeature.desc}
               </Typography>
@@ -205,6 +203,7 @@ const FeatureCarousel: React.FC = () => {
           </Box>
         </Card>
 
+        {}
         <IconButton
           onClick={prevFeature}
           sx={{
@@ -247,6 +246,7 @@ const FeatureCarousel: React.FC = () => {
           <ArrowForwardIos sx={{ color: currentFeature.color }} />
         </IconButton>
 
+        {}
         <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1, mt: 4 }}>
           {features.map((_, index) => (
             <Box
@@ -259,9 +259,7 @@ const FeatureCarousel: React.FC = () => {
                 bgcolor: index === currentIndex ? currentFeature.color : 'grey.300',
                 cursor: 'pointer',
                 transition: 'all 0.2s ease',
-                '&:hover': {
-                  transform: 'scale(1.2)',
-                },
+                '&:hover': { transform: 'scale(1.2)' },
               }}
             />
           ))}

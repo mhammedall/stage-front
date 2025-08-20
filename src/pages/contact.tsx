@@ -82,7 +82,7 @@ const Contact: React.FC = () => {
     >
       <HomeNavbar />
 
-      {/* Contact Form */}
+      {}
       <Box
         sx={{
           minHeight: "100vh",
@@ -263,17 +263,17 @@ const Contact: React.FC = () => {
             </Grid>
           </form>
 
-          {/* Contact Info */}
+          {}
           <Box sx={{ mt: 4, pt: 4, borderTop: "1px solid rgba(255,255,255,0.2)" }}>
             <Typography variant="body2" color="#bbdefb" sx={{ mb: 2 }}>
               Or email us directly at:
             </Typography>
             <Typography variant="h6" color="white" fontWeight="bold">
-              mhammedalleguee@gmail.com
+              reservehq911@gmail.com
             </Typography>
           </Box>
 
-          {/* Bottom Links */}
+          {}
           <Box sx={{ mt: 4 }}>
             <Typography variant="body2" color="#bbdefb">
               <Link to="/" style={{ color: "#bbdefb", textDecoration: "underline", marginRight: "20px" }}>

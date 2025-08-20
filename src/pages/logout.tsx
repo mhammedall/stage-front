@@ -11,7 +11,7 @@ const Logout: React.FC = () => {
 
       try {
         if (refreshToken) {
-          await fetch("http://localhost:3000/auth/logout", {
+          await fetch("http://localhost:3000/api/auth/logout", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ refreshToken }),
