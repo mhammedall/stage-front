@@ -528,7 +528,7 @@ const Profile: React.FC = () => {
         </Fade>
       </Box>
 
-      {/* Password Change Dialog */}
+      {}
       <Dialog
         open={passwordDialogOpen}
         onClose={() => setPasswordDialogOpen(false)}

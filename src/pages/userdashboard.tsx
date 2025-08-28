@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, use } from "react";
 import {
   Container,
   Typography,
@@ -19,6 +19,7 @@ import {
   DialogActions,
   TextField,
   CardActionArea,
+  Pagination,
 } from "@mui/material";
 import RoomCalendar from '../components/RoomCalendar';
 import Swal from 'sweetalert2';
@@ -50,6 +51,10 @@ const UserDashboard: React.FC = () => {
   const [calendarOpen, setCalendarOpen] = useState(false);
 
   const [calendarEvents, setCalendarEvents] = useState<any[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 3;
+  const itemsPerPage1 = 4;
+
 
   const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
   const isAdmin = currentUser.role === "admin";
@@ -324,7 +329,6 @@ const UserDashboard: React.FC = () => {
 
       const reservations = response.data || [];
 
-      // Format reservations for calendar
       const events = reservations.map((reservation: any) => ({
         id: reservation.id,
         title: `${reservation.first_name} ${reservation.last_name}${reservation.purpose ? ` - ${reservation.purpose}` : ''}`,
@@ -360,8 +364,8 @@ const UserDashboard: React.FC = () => {
   const handleBookingSuccess = () => {
     Swal.fire({
       icon: 'success',
-      title: 'Booking Successful!',
-      text: 'Room booked successfully!',
+      title: 'Booking created !',
+      text: 'booking created successfully and is awaiting admin approval',
       confirmButtonColor: '#4caf50'
     });
     fetchRooms();
@@ -443,6 +447,22 @@ const UserDashboard: React.FC = () => {
       }
     }
   };
+  const paginatedTR = getFilteredContent().slice(
+  (currentPage - 1) * itemsPerPage1,
+  currentPage * itemsPerPage1
+  );
+  const totalPages = Math.ceil(getFilteredContent().length / itemsPerPage);
+
+  const paginatedCanceledBookings = canceledBookings.slice(
+  (currentPage - 1) * itemsPerPage,
+  currentPage * itemsPerPage
+  );
+
+  const paginatedUS = userBookings.slice(
+  (currentPage - 1) * itemsPerPage,
+  currentPage * itemsPerPage
+  );
+
 
   return (
     <>
@@ -642,7 +662,7 @@ const UserDashboard: React.FC = () => {
                       </Box>
                     </Grid>
                   ) : (
-                    userBookings.map((booking: any, index) => (
+                    paginatedUS.map((booking: any, index) => (
                       <Grid item xs={12} sm={6} md={4} key={booking.id}>
                         <Slide direction="up" in={true} timeout={300 + index * 100}>
                           <Card sx={{
@@ -677,7 +697,7 @@ const UserDashboard: React.FC = () => {
                                 <strong>Purpose:</strong> {booking.purpose || "No purpose specified"}
                               </Typography>
 
-                              {/* Cancel Button - Only show for confirmed or pending bookings */}
+                              {}
                               {booking.status !== "cancelled" && (
                                 <Button
                                   variant="outlined"
@@ -719,7 +739,7 @@ const UserDashboard: React.FC = () => {
                       </Box>
                     </Grid>
                   ) : (
-                    canceledBookings.map((booking: any, index) => (
+                    paginatedCanceledBookings.map((booking: any, index) => (
                       <Grid item xs={12} sm={6} md={4} key={booking.id}>
                         <Slide direction="up" in={true} timeout={300 + index * 100}>
                           <Card sx={{
@@ -778,7 +798,7 @@ const UserDashboard: React.FC = () => {
                       </Box>
                     </Grid>
                   ) : (
-                    getFilteredContent().map((room: any, index) => (
+                    paginatedTR.map((room: any, index) => (
                     <Grid item xs={12} sm={6} lg={4} xl={3} key={room.id}>
                       <Slide direction="up" in={true} timeout={300 + index * 100}>
                         <Card sx={{
@@ -795,11 +815,11 @@ const UserDashboard: React.FC = () => {
                           flexDirection: "column",
                           maxHeight: "400px"
                         }}>
-                          {/* Room Image */}
+                          {}
                           {room.image && (
                             <Box
                               component="img"
-                              src={room.image}
+                              src={room.image ? `http://localhost:3000${room.image}` : '/default-room.jpg'}
                               alt={room.name}
                               sx={{
                                 width: "100%",
@@ -810,7 +830,7 @@ const UserDashboard: React.FC = () => {
                           )}
 
                           <CardContent sx={{ p: 2, flex: 1, display: "flex", flexDirection: "column" }}>
-                            {/* Room Header */}
+                            {}
                             <Box sx={{ mb: 1.5 }}>
                               <Typography variant="h6" fontWeight="bold" sx={{ mb: 0.5, fontSize: "1rem" }}>
                                 {room.name}
@@ -820,7 +840,7 @@ const UserDashboard: React.FC = () => {
                               </Typography>
                             </Box>
 
-                            {/* Room Details with Chips */}
+                            {}
                             <Box sx={{ display: "flex", gap: 0.5, mb: 1.5, flexWrap: "wrap" }}>
                               <Chip
                                 label={`👥 ${room.capacity}`}
@@ -848,7 +868,7 @@ const UserDashboard: React.FC = () => {
                               )}
                             </Box>
 
-                            {/* Equipment Details */}
+                            {}
                             {room.equipment.length > 0 && (
                               <Typography variant="body2" color="text.secondary" sx={{
                                 fontSize: "0.75rem",
@@ -863,7 +883,7 @@ const UserDashboard: React.FC = () => {
                               </Typography>
                             )}
 
-                            {/* Availability Status and Action */}
+                            {}
                             <Box sx={{ mt: "auto", display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
                               <Chip
                                 label={room.available ? "✅ Available" : "🔴 Occupied"}
@@ -881,7 +901,7 @@ const UserDashboard: React.FC = () => {
                               </Typography>
                             </Box>
 
-                            {/* Check Availability Button */}
+                            {}
                             <Button
                               variant="contained"
                               fullWidth
@@ -909,7 +929,14 @@ const UserDashboard: React.FC = () => {
                     ))
                   )}
                 </Grid>
-              )}
+              )}<Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
+                <Pagination
+                  count={totalPages}
+                  page={currentPage}
+                  onChange={(e, page) => setCurrentPage(page)}
+                  color="primary"
+                />
+              </Box>
             </Paper>
 
 

@@ -7,7 +7,7 @@ import {
   TextField,
   Button,
 } from "@mui/material";
-import HomeNavbar from "../components/HomeNavbar";
+import HomeNavbar from "../components/Homenavbar";
 import {
   Send,
   CheckCircle,

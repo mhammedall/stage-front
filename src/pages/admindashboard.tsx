@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import MostBookedRoomsChart from "../components/MostBookedRoomsChart";
+import MostBookedHoursChart from "../components/MostBookedHoursChart";
 import {
   Box,
   Typography,
@@ -28,6 +30,7 @@ import {
   Switch,
   FormControlLabel,
   InputAdornment,
+  Pagination,
 } from "@mui/material";
 import Swal from 'sweetalert2';
 import {
@@ -65,6 +68,7 @@ type User = {
   created_at: string;
 };
 
+
 const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
   const [users, setUsers] = useState<User[]>([]);
@@ -77,11 +81,22 @@ const AdminDashboard: React.FC = () => {
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [editData, setEditData] = useState<Partial<User>>({});
 
+const [filterStatus, setFilterStatus] = useState<"all" | "pending" | "confirmed">("all");
+
 
   const [adminProfile, setAdminProfile] = useState<User | null>(null);
   const [editingProfile, setEditingProfile] = useState(false);
   const [profileEditData, setProfileEditData] = useState<Partial<User>>({});
   const [profileSaving, setProfileSaving] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 4;
+ 
+useEffect(() => {
+  setCurrentPage(1);
+}, [filterStatus, activeTab]);
+
+
+
 
 
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
@@ -99,18 +114,30 @@ const AdminDashboard: React.FC = () => {
 
   const [openRoomDialog, setOpenRoomDialog] = useState(false);
   const [editingRoom, setEditingRoom] = useState<any | null>(null);
-  const [roomFormData, setRoomFormData] = useState({
-    name: "",
-    capacity: "",
-    floor: "",
-    room_type: "meeting",
-    availability: true,
-    location: "",
-    amenities: "",
-    image: "",
-  });
+const [roomFormData, setRoomFormData] = useState<{
+  name: string;
+  capacity: string;
+  floor: string;
+  room_type: string;
+  availability: boolean;
+  location: string;
+  amenities: string;
+  image: File | string | null;
+}>({
+  name: "",
+  capacity: "",
+  floor: "",
+  room_type: "meeting",
+  availability: true,
+  location: "",
+  amenities: "",
+  image: null, 
+});
 
   const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+  const filteredReservations = filterStatus === "all"
+  ? reservations
+  : reservations.filter(r => r.status === filterStatus);
 
 
   useEffect(() => {
@@ -183,6 +210,7 @@ const AdminDashboard: React.FC = () => {
       const response = await axios.get("http://localhost:3000/api/reservations", {
         headers: { Authorization: `Bearer ${token}` },
       });
+      
 
       const activeReservations = response.data.filter((reservation: any) => reservation.status !== 'cancelled');
       setReservations(activeReservations);
@@ -325,97 +353,108 @@ const AdminDashboard: React.FC = () => {
   };
 
   const handleOpenRoomDialog = (room?: any) => {
-    if (room) {
-      setEditingRoom(room);
-      setRoomFormData({
-        name: room.name,
-        capacity: room.capacity?.toString() || "",
-        floor: room.floor?.toString() || "",
-        room_type: room.room_type || "meeting",
-        availability: room.availability,
-        location: room.location || "",
-        amenities: room.amenities || "",
-        image: room.image || "",
+  if (room) {
+    setEditingRoom(room);
+    setRoomFormData({
+      name: room.name,
+      capacity: room.capacity?.toString() || "",
+      floor: room.floor?.toString() || "",
+      room_type: room.room_type || "meeting",
+      availability: room.availability,
+      location: room.location || "",
+      amenities: room.amenities || "",
+      image: room.image || "", 
+    });
+  } else {
+    setEditingRoom(null);
+    setRoomFormData({
+      name: "",
+      capacity: "",
+      floor: "",
+      room_type: "meeting",
+      availability: true,
+      location: "",
+      amenities: "",
+      image:null,
+    });
+  }
+  setOpenRoomDialog(true);
+};
+
+const handleCloseRoomDialog = () => {
+  setOpenRoomDialog(false);
+  setEditingRoom(null);
+};
+
+const handleRoomSubmit = async () => {
+  try {
+    if (!roomFormData.name || !roomFormData.capacity || !roomFormData.floor) {
+      Swal.fire({
+        icon: "error",
+        title: "Missing Information",
+        text: "Name, capacity, and floor are required",
+        confirmButtonColor: "#2196f3",
+      });
+      return;
+    }
+
+    const token = localStorage.getItem("accessToken");
+    const config = {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "multipart/form-data",
+      },
+    };
+
+    const formData = new FormData();
+    formData.append("name", roomFormData.name);
+    formData.append("capacity", roomFormData.capacity);
+    formData.append("floor", roomFormData.floor);
+    formData.append("room_type", roomFormData.room_type);
+    formData.append("availability", roomFormData.availability ? "1" : "0");
+    formData.append("location", roomFormData.location);
+    formData.append("amenities", roomFormData.amenities);
+
+   if (roomFormData.image instanceof File) {
+  formData.append("image", roomFormData.image);
+}
+
+
+    if (editingRoom) {
+      await axios.put(
+        `http://localhost:3000/api/rooms/${editingRoom.id}`,
+        formData,
+        config
+      );
+      Swal.fire({
+        icon: "success",
+        title: "Room Updated!",
+        text: "Room updated successfully!",
+        confirmButtonColor: "#4caf50",
       });
     } else {
-      setEditingRoom(null);
-      setRoomFormData({
-        name: "",
-        capacity: "",
-        floor: "",
-        room_type: "meeting",
-        availability: true,
-        location: "",
-        amenities: "",
-        image: "",
-      });
-    }
-    setOpenRoomDialog(true);
-  };
-
-  const handleCloseRoomDialog = () => {
-    setOpenRoomDialog(false);
-    setEditingRoom(null);
-  };
-
-  const handleRoomSubmit = async () => {
-    try {
-      if (!roomFormData.name || !roomFormData.capacity || !roomFormData.floor) {
-        Swal.fire({
-          icon: 'error',
-          title: 'Missing Information',
-          text: 'Name, capacity, and floor are required',
-          confirmButtonColor: '#2196f3'
-        });
-        return;
-      }
-
-      const token = localStorage.getItem("accessToken");
-      const config = {
-        headers: { Authorization: `Bearer ${token}` }
-      };
-
-      const roomData = {
-        name: roomFormData.name,
-        capacity: parseInt(roomFormData.capacity),
-        floor: parseInt(roomFormData.floor),
-        room_type: roomFormData.room_type,
-        availability: roomFormData.availability,
-        location: roomFormData.location,
-        amenities: roomFormData.amenities,
-        image: roomFormData.image,
-      };
-
-      if (editingRoom) {
-        await axios.put(`http://localhost:3000/api/rooms/${editingRoom.id}`, roomData, config);
-        Swal.fire({
-          icon: 'success',
-          title: 'Room Updated!',
-          text: 'Room updated successfully!',
-          confirmButtonColor: '#4caf50'
-        });
-      } else {
-        await axios.post("http://localhost:3000/api/rooms", roomData, config);
-        Swal.fire({
-          icon: 'success',
-          title: 'Room Created!',
-          text: 'Room created successfully!',
-          confirmButtonColor: '#4caf50'
-        });
-      }
-
-      fetchRooms();
-      handleCloseRoomDialog();
-    } catch (error: any) {
-      console.error("Error saving room:", error);
+      await axios.post("http://localhost:3000/api/rooms", formData, config);
       Swal.fire({
-        icon: 'error',
-        title: 'Save Failed',
-        text: error.response?.data?.error || "Failed to save room",
-        confirmButtonColor: '#f44336'
+        icon: "success",
+        title: "Room Created!",
+        text: "Room created successfully!",
+        confirmButtonColor: "#4caf50",
       });
     }
-  };
+
+    fetchRooms();
+    handleCloseRoomDialog();
+  } catch (error: any) {
+    console.error("Error saving room:", error);
+    Swal.fire({
+      icon: "error",
+      title: "Save Failed",
+      text: error.response?.data?.error || "Failed to save room",
+      confirmButtonColor: "#f44336",
+    });
+  }
+};
+
 
   const handleDeleteRoom = async (roomId: number) => {
     const room = rooms.find(r => r.id === roomId);
@@ -681,6 +720,32 @@ const AdminDashboard: React.FC = () => {
       fetchAdminProfile();
     }
   }, [activeTab]);
+  const paginatedReservations = reservations.slice(
+  (currentPage - 1) * itemsPerPage,
+  currentPage * itemsPerPage
+  );
+  const totalPages = Math.ceil(reservations.length / itemsPerPage);
+
+  const paginatedCanceledBookings = canceledBookings.slice(
+  (currentPage - 1) * itemsPerPage,
+  currentPage * itemsPerPage
+  );
+ const totalCanceledPages = Math.ceil(canceledBookings.length / itemsPerPage);
+
+ const paginatedUsers = users.slice(
+  (currentPage - 1) * itemsPerPage,
+  currentPage * itemsPerPage
+);
+const totalUserPages = Math.ceil(users.length / itemsPerPage);
+
+const paginatedRooms = rooms.slice(
+  (currentPage - 1) * itemsPerPage,
+  currentPage * itemsPerPage
+);
+const totalroomPages = Math.ceil(rooms.length / itemsPerPage);
+
+
+
 
   return (
     <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)" }}>
@@ -804,6 +869,8 @@ const AdminDashboard: React.FC = () => {
                 transition: "all 0.3s ease",
               }}
             >
+              
+              
               <Box sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", gap: 1 }}>
                 <Chip
                   label={reservations.length}
@@ -940,78 +1007,118 @@ const AdminDashboard: React.FC = () => {
         )}
 
         {}
-        {activeTab === "dashboard" && (
-          <Fade in={true} timeout={500}>
-            <Grid container spacing={3}>
-              {}
-              <Grid item xs={12} sm={6} md={3}>
-                <Card sx={{
+     {activeTab === "dashboard" && (
+  <Fade in={true} timeout={500}>
+    <Box>
+      {}
+      <Grid container spacing={3}>
+        <Grid item xs={12} md={12}>
+          <Grid container spacing={3}>
+            <Grid item xs={12} sm={6} md={4}>
+              <Card
+                sx={{
                   background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
                   color: "white",
                   borderRadius: 3,
+                  minWidth : 350,
+                  minHeight: 160, 
                   transition: "transform 0.3s ease",
-                  "&:hover": { transform: "translateY(-8px)" }
-                }}>
-                  <CardContent>
-                    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                      <Box>
-                        <Typography variant="h4" fontWeight="bold">{users.length}</Typography>
-                        <Typography variant="body2">Total Users</Typography>
-                      </Box>
-                      <PeopleIcon sx={{ fontSize: 40, opacity: 0.8 }} />
+                  "&:hover": { transform: "translateY(-8px)" },
+                }}
+              >
+                <CardContent>
+                  <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <Box>
+                      <Typography variant="h3" fontWeight="bold">
+                        {users?.length || 0}
+                      </Typography>
+                      <Typography variant="body1">Total Users</Typography>
                     </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
+                    <PeopleIcon sx={{ fontSize: 50, opacity: 0.8 }} />
+                  </Box>
+                </CardContent>
+              </Card>
+            </Grid>
 
-              <Grid item xs={12} sm={6} md={3}>
-                <Card sx={{
+            <Grid item xs={12} sm={6} md={4}>
+              <Card
+                sx={{
                   background: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
                   color: "white",
                   borderRadius: 3,
+                  minWidth : 350,
+                  minHeight: 160,
                   transition: "transform 0.3s ease",
-                  "&:hover": { transform: "translateY(-8px)" }
-                }}>
-                  <CardContent>
-                    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                      <Box>
-                        <Typography variant="h4" fontWeight="bold">
-                          {users.filter(u => u.role === "admin").length}
-                        </Typography>
-                        <Typography variant="body2">Admins</Typography>
-                      </Box>
-                      <AdminIcon sx={{ fontSize: 40, opacity: 0.8 }} />
+                  "&:hover": { transform: "translateY(-8px)" },
+                }}
+              >
+                <CardContent>
+                  <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <Box>
+                      <Typography variant="h3" fontWeight="bold">
+                        {users?.filter((u) => u.role === "admin").length || 0}
+                      </Typography>
+                      <Typography variant="body1">Admins</Typography>
                     </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
+                    <AdminIcon sx={{ fontSize: 50, opacity: 0.8 }} />
+                  </Box>
+                </CardContent>
+              </Card>
+            </Grid>
 
-              <Grid item xs={12} sm={6} md={3}>
-                <Card sx={{
+            <Grid item xs={12} sm={6} md={4}>
+              <Card
+                sx={{
                   background: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
                   color: "white",
                   borderRadius: 3,
+                  minWidth : 350,
+                  minHeight: 160,
                   transition: "transform 0.3s ease",
-                  "&:hover": { transform: "translateY(-8px)" }
-                }}>
-                  <CardContent>
-                    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                      <Box>
-                        <Typography variant="h4" fontWeight="bold">
-                          {users.filter(u => u.role === "user").length}
-                        </Typography>
-                        <Typography variant="body2">Regular Users</Typography>
-                      </Box>
-                      <PersonIcon sx={{ fontSize: 40, opacity: 0.8 }} />
+                  "&:hover": { transform: "translateY(-8px)" },
+                }}
+              >
+                <CardContent>
+                  <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <Box>
+                      <Typography variant="h3" fontWeight="bold">
+                        {users?.filter((u) => u.role === "user").length || 0}
+                      </Typography>
+                      <Typography variant="body1">Regular Users</Typography>
                     </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-
-            
+                    <PersonIcon sx={{ fontSize: 50, opacity: 0.8 }} />
+                  </Box>
+                </CardContent>
+              </Card>
             </Grid>
-          </Fade>
-        )}
+          </Grid>
+        </Grid>
+      </Grid>
+
+      {}
+      <Grid container spacing={3} sx={{ mt: 2 }}>
+        <Grid item xs={12} md={6}>
+          <Paper sx={{ p: 2, borderRadius: 3 }}>
+            <Typography variant="h6" fontWeight="bold" sx={{ mb: 1, color: "#1976d2" }}>
+              Most Booked Rooms
+            </Typography>
+            <MostBookedRoomsChart reservations={reservations || []} />
+          </Paper>
+        </Grid>
+
+        <Grid item xs={12} md={6}>
+          <Paper sx={{ p: 2, borderRadius: 3 }}>
+            <Typography variant="h6" fontWeight="bold" sx={{ mb: 1, color: "#1976d2" }}>
+              Most Booked Hours
+            </Typography>
+            <MostBookedHoursChart reservations={reservations || []} />
+          </Paper>
+        </Grid>
+      </Grid>
+    </Box>
+  </Fade>
+)}
+
 
         {}
         {activeTab === "users" && (
@@ -1054,7 +1161,7 @@ const AdminDashboard: React.FC = () => {
                 </Paper>
               ) : (
                 <Grid container spacing={3}>
-                  {users.map((user, index) => {
+                  {paginatedUsers.map((user, index) => {
                     const isAdmin = user.role === "admin";
                     const hasCompany = !!user.entreprise;
                     const hasPhone = !!user.num_tel;
@@ -1262,7 +1369,15 @@ const AdminDashboard: React.FC = () => {
                     );
                   })}
                 </Grid>
-              )}
+              )}<Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
+  <Pagination
+    count={totalUserPages}
+    page={currentPage}
+    onChange={(e, page) => setCurrentPage(page)}
+    color="primary"
+  />
+</Box>
+
             </Box>
           </Fade>
         )}
@@ -1324,7 +1439,7 @@ const AdminDashboard: React.FC = () => {
                 </Box>
               ) : (
                 <Grid container spacing={2}>
-                  {rooms.map((room) => (
+                  {paginatedRooms.map((room) => (
                     <Grid item xs={12} sm={6} lg={4} xl={3} key={room.id}>
                       <Card sx={{
                         height: "100%",
@@ -1344,7 +1459,7 @@ const AdminDashboard: React.FC = () => {
                         {room.image && (
                           <Box
                             component="img"
-                            src={room.image}
+                            src={room.image ? `http://localhost:3000${room.image}` : '/default-room.jpg'} 
                             alt={room.name}
                             sx={{
                               width: "100%",
@@ -1474,55 +1589,113 @@ const AdminDashboard: React.FC = () => {
                     </Grid>
                   ))}
                 </Grid>
-              )}
+              )}<Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
+  <Pagination
+    count={totalroomPages}
+    page={currentPage}
+    onChange={(e, page) => setCurrentPage(page)}
+    color="primary"
+  />
+</Box>
+
             </Box>
           </Fade>
         )}
 
 
         {activeTab === "bookings" && (
-          <Fade in={true} timeout={500}>
-            <Box>
-              <Paper sx={{
-                p: 4,
-                mb: 4,
-                borderRadius: 4,
-                background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                color: "white",
-                position: "relative",
-                overflow: "hidden",
-              }}>
-                <Box sx={{ position: "relative", zIndex: 1 }}>
-                  <Typography variant="h3" fontWeight="bold" sx={{ mb: 1 }}>
-                    Bookings Management
-                  </Typography>
-                  <Typography variant="h6" sx={{ opacity: 0.9 }}>
-                    {reservations.length} active bookings in the system
-                  </Typography>
-                </Box>
-              </Paper>
+  <Fade in={true} timeout={500}>
+    <Box>
+      <Paper
+        sx={{
+          p: 4,
+          mb: 4,
+          borderRadius: 4,
+          background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+          color: "white",
+          position: "relative",
+          overflow: "hidden",
+        }}
+      >
+        <Typography variant="h3" fontWeight="bold" sx={{ mb: 1 }}>
+          Bookings Management
+        </Typography>
+        <Typography variant="h6" sx={{ opacity: 0.9 }}>
+          {reservations.length} active bookings in the system
+        </Typography>
+      </Paper>
 
-              {loading ? (
-                <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-                  <CircularProgress size={48} sx={{ color: "#1e3c72" }} />
-                </Box>
-              ) : (
-                <Grid container spacing={3}>
-                  {reservations.map((reservation) => (
+      {}
+      <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
+        <Button
+          variant="outlined"
+          onClick={() => setFilterStatus("pending")}
+          sx={{ borderColor: "#ff9800", color: "#ff9800" }}
+        >
+          Pending
+        </Button>
+        <Button
+          variant="outlined"
+          onClick={() => setFilterStatus("confirmed")}
+          sx={{ borderColor: "#4caf50", color: "#4caf50" }}
+        >
+          Confirmed
+        </Button>
+        <Button
+          variant="outlined"
+          onClick={() => setFilterStatus("all")}
+          sx={{ borderColor: "#1e3c72", color: "#1e3c72" }}
+        >
+          All
+        </Button>
+      </Box>
+
+      {loading ? (
+        <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
+          <CircularProgress size={48} sx={{ color: "#1e3c72" }} />
+        </Box>
+      ) : (
+        (() => {
+          
+          const filteredReservations =
+            filterStatus === "all"
+              ? reservations
+              : reservations.filter((r) => r.status === filterStatus);
+
+          
+          const startIndex = (currentPage - 1) * itemsPerPage;
+          const paginatedReservations = filteredReservations.slice(
+            startIndex,
+            startIndex + itemsPerPage
+          );
+          const totalPages = Math.ceil(filteredReservations.length / itemsPerPage);
+
+          return (
+            <>
+              <Grid container spacing={3}>
+                {paginatedReservations.length === 0 ? (
+                  <Grid item xs={12}>
+                    <Box sx={{ textAlign: "center", py: 8 }}>
+                      <Typography variant="h6" color="text.secondary">
+                        No bookings found
+                      </Typography>
+                    </Box>
+                  </Grid>
+                ) : (
+                  paginatedReservations.map((reservation) => (
                     <Grid item xs={12} md={6} key={reservation.id}>
-                      <Card sx={{
-                        borderRadius: 4,
-                        boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
-                        transition: "all 0.3s ease",
-                        "&:hover": {
-                          transform: "translateY(-4px)",
-                          boxShadow: "0 16px 48px rgba(0,0,0,0.15)",
-                        }
-                      }}>
-                        <CardContent sx={{ p: 3 }}>
-                          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 2 }}>
+                      <Card sx={{ borderRadius: 4, p: 2 }}>
+                        <CardContent>
+                          <Box
+                            sx={{
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "flex-start",
+                              mb: 2,
+                            }}
+                          >
                             <Box sx={{ display: "flex", alignItems: "center" }}>
-                              <ReservationIcon sx={{ fontSize: 24, color: "#1e3c72", mr: 1.5 }} />
+                              <DeleteIcon sx={{ fontSize: 24, color: "#f44336", mr: 1.5 }} />
                               <Box>
                                 <Typography variant="h6" fontWeight="bold">
                                   {reservation.room_name}
@@ -1532,27 +1705,37 @@ const AdminDashboard: React.FC = () => {
                                 </Typography>
                               </Box>
                             </Box>
-                            <Chip
-                              label={reservation.status.toUpperCase()}
-                              size="small"
-                              sx={{
-                                bgcolor: reservation.status === "confirmed" ? "#e8f5e8" :
-                                        reservation.status === "pending" ? "#fff3e0" : "#ffebee",
-                                color: reservation.status === "confirmed" ? "#2e7d32" :
-                                       reservation.status === "pending" ? "#f57c00" : "#c62828",
-                                fontWeight: "bold",
-                              }}
-                            />
+                           <Chip
+  label={reservation.status ? reservation.status.toUpperCase() : "UNKNOWN"}
+  size="small"
+  sx={{
+    bgcolor:
+      reservation.status?.toLowerCase().trim() === "confirmed" ? "#e8f5e8" :
+      reservation.status?.toLowerCase().trim() === "pending" ? "#fff3e0" :
+      reservation.status?.toLowerCase().trim() === "rejected" ? "#ffebee" :
+      "#e0e0e0",
+    color:
+      reservation.status?.toLowerCase().trim() === "confirmed" ? "#2e7d32" :
+      reservation.status?.toLowerCase().trim() === "pending" ? "#f57c00" :
+      reservation.status?.toLowerCase().trim() === "rejected" ? "#c62828" :
+      "#000",
+    fontWeight: "bold",
+  }}
+/>
+
                           </Box>
 
-                          <Typography variant="body2" sx={{ mb: 1 }}>
-                            <strong>Start:</strong> {new Date(reservation.start_time).toLocaleString()}
+                          <Typography variant="body2">
+                            <strong>Start:</strong>{" "}
+                            {new Date(reservation.start_time).toLocaleString()}
                           </Typography>
-                          <Typography variant="body2" sx={{ mb: 1 }}>
-                            <strong>End:</strong> {new Date(reservation.end_time).toLocaleString()}
+                          <Typography variant="body2">
+                            <strong>End:</strong>{" "}
+                            {new Date(reservation.end_time).toLocaleString()}
                           </Typography>
                           <Typography variant="body2" sx={{ mb: 2 }}>
-                            <strong>Purpose:</strong> {reservation.purpose || "No purpose specified"}
+                            <strong>Purpose:</strong>{" "}
+                            {reservation.purpose || "No purpose specified"}
                           </Typography>
 
                           <Box sx={{ display: "flex", gap: 1, justifyContent: "flex-end" }}>
@@ -1560,11 +1743,7 @@ const AdminDashboard: React.FC = () => {
                               <Button
                                 size="small"
                                 variant="contained"
-                                sx={{
-                                  bgcolor: "#4caf50",
-                                  "&:hover": { bgcolor: "#45a049" },
-                                  borderRadius: 2,
-                                }}
+                                color="success"
                                 onClick={() => handleConfirmReservation(reservation.id)}
                               >
                                 Confirm
@@ -1574,15 +1753,7 @@ const AdminDashboard: React.FC = () => {
                               <Button
                                 size="small"
                                 variant="outlined"
-                                sx={{
-                                  color: "#f44336",
-                                  borderColor: "#f44336",
-                                  "&:hover": {
-                                    bgcolor: "#f44336",
-                                    color: "white",
-                                  },
-                                  borderRadius: 2,
-                                }}
+                                color="error"
                                 onClick={() => handleCancelReservation(reservation.id)}
                               >
                                 Cancel
@@ -1592,12 +1763,28 @@ const AdminDashboard: React.FC = () => {
                         </CardContent>
                       </Card>
                     </Grid>
-                  ))}
-                </Grid>
-              )}
-            </Box>
-          </Fade>
-        )}
+                  ))
+                )}
+              </Grid>
+
+              {}
+              <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
+                <Pagination
+                  count={totalPages}
+                  page={currentPage}
+                  onChange={(e, page) => setCurrentPage(page)}
+                  color="primary"
+                />
+              </Box>
+            </>
+          );
+        })()
+      )}
+    </Box>
+  </Fade>
+)}
+
+        
 
 
         {activeTab === "canceled-bookings" && (
@@ -1629,7 +1816,7 @@ const AdminDashboard: React.FC = () => {
                 </Box>
               ) : (
                 <Grid container spacing={3}>
-                  {canceledBookings.map((booking: any) => (
+                  {paginatedCanceledBookings.map((booking: any) => (
                     <Grid item xs={12} md={6} lg={4} key={booking.id}>
                       <Card sx={{
                         borderRadius: 4,
@@ -1675,10 +1862,19 @@ const AdminDashboard: React.FC = () => {
                           </Typography>
                         </CardContent>
                       </Card>
-                    </Grid>
+                    </Grid>   
                   ))}
                 </Grid>
-              )}
+                
+              )}<Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
+  <Pagination
+    count={totalCanceledPages}
+    page={currentPage}
+    onChange={(e, page) => setCurrentPage(page)}
+    color="primary"
+  />
+</Box>
+
             </Box>
           </Fade>
         )}
@@ -2208,22 +2404,36 @@ const AdminDashboard: React.FC = () => {
                 />
               </Grid>
               <Grid item xs={12}>
-                <TextField
-                  label="Image URL"
-                  value={roomFormData.image}
-                  onChange={(e) => setRoomFormData({ ...roomFormData, image: e.target.value })}
-                  fullWidth
-                  variant="outlined"
-                  placeholder="https://example.com/image.jpg"
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      borderRadius: 2,
-                      "&:hover fieldset": { borderColor: "#1e3c72" },
-                      "&.Mui-focused fieldset": { borderColor: "#1e3c72" },
-                    }
-                  }}
-                />
-              </Grid>
+  <Button
+    variant="outlined"
+    component="label"
+    fullWidth
+    sx={{ borderRadius: 2, p: 1.5, textTransform: 'none' }}
+  >
+    Upload Room Image
+    <input
+      type="file"
+      accept="image/*"
+      hidden
+      onChange={(e) => {
+        const file = e.target.files?.[0] ?? null;
+        if (file) {
+          setRoomFormData({ ...roomFormData, image: file });
+        }
+      }}
+    />
+  </Button>
+
+  {roomFormData.image && (
+    <Typography
+      variant="body2"
+      sx={{ mt: 1, color: 'text.secondary', fontStyle: 'italic' }}
+    >
+      Selected: {typeof roomFormData.image === 'string' ? roomFormData.image.split('/').pop() : roomFormData.image.name}
+    </Typography>
+  )}
+</Grid>
+
 
               <Grid item xs={12}>
                 <FormControlLabel

@@ -266,7 +266,7 @@ const Signup: React.FC = () => {
           </button>
         </form>
 
-        <p className="mt-4 sm:mt-6 text-center text-gray-200 text-xs sm:text-sm">
+        <p className="mt-4 sm:mt-6 text-center text-black text-xs sm:text-sm">
           Already have an account?{" "}
           <Link to="/login" className="text-blue-300 hover:underline font-semibold">
             Log in

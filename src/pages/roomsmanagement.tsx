@@ -39,7 +39,7 @@ type Room = {
   availability: boolean;
   location: string;
   equipments: string;
-  image: string;
+  image:any ;
   description: string;
   total_reservations?: number;
   upcoming_reservations?: number;
@@ -61,7 +61,7 @@ const RoomsManagement: React.FC = () => {
     availability: true,
     location: "",
     equipments: "",
-    image: "",
+    image: null, 
     description: "",
   });
 
@@ -110,7 +110,7 @@ const RoomsManagement: React.FC = () => {
         availability: true,
         location: "",
         equipments: "",
-        image: "",
+        image: null,
         description: "",
       });
     }
@@ -580,23 +580,33 @@ const RoomsManagement: React.FC = () => {
                       }}
                     />
                   </Grid>
-                  <Grid item xs={12}>
-                    <TextField
-                      label="URL de l'image"
-                      value={formData.image}
-                      onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                      fullWidth
-                      size="small"
-                      sx={{
-                        "& .MuiOutlinedInput-root": {
-                          borderRadius: 2,
-                          "&:hover fieldset": { borderColor: "#1e3c72" },
-                          "&.Mui-focused fieldset": { borderColor: "#1e3c72" },
-                        }
-                      }}
-                    />
-                  </Grid>
-                </Grid>
+                 <Grid item xs={12}>
+  <Button
+    variant="outlined"
+    component="label"
+    fullWidth
+    sx={{ borderRadius: 2 }}
+  >
+    {formData.image ? "Changer l'image" : "Choisir une image"}
+    <input
+      type="file"
+      hidden
+      accept="image/*"
+      onChange={(e) => {
+        if (e.target.files && e.target.files[0]) {
+          setFormData({ ...formData, image: e.target.files[0] });
+        }
+      }}
+    />
+  </Button>
+  {formData.image && (
+    <Typography variant="body2" sx={{ mt: 1 }}>
+      Fichier sélectionné : {formData.image.name}
+    </Typography>
+  )}
+</Grid>
+
+                
               </DialogContent>
               <DialogActions sx={{ p: 2, gap: 1 }}>
                 <Button

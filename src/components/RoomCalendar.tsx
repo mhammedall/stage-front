@@ -70,11 +70,11 @@ const BookingDialog: React.FC<BookingDialogProps> = ({
       };
 
       const bookingPayload = {
-        room_id: room.id,
-        start_time: selectedSlot.start.toISOString(),
-        end_time: selectedSlot.end.toISOString(),
-        purpose: purpose || "",
-      };
+  room_id: room.id,
+  start_time: moment(selectedSlot.start).format('YYYY-MM-DD HH:mm:ss'),
+  end_time: moment(selectedSlot.end).format('YYYY-MM-DD HH:mm:ss'),
+  purpose: purpose || "",
+};
 
       await axios.post("http://localhost:3000/api/reservations", bookingPayload, config);
       
@@ -183,9 +183,7 @@ const RoomCalendar: React.FC<RoomCalendarProps> = ({
   const [currentView, setCurrentView] = useState<View>('week');
 
   const handleSelectSlot = useCallback((slotInfo: any) => {
-    if (moment(slotInfo.start).isBefore(moment())) {
-      return;
-    }
+    if (moment(slotInfo.start).isBefore(moment())) return;
 
     setSelectedSlot(slotInfo);
     setBookingDialogOpen(true);
@@ -268,16 +266,35 @@ const RoomCalendar: React.FC<RoomCalendarProps> = ({
               timeslots={2}
               selectable={true}
               onSelectSlot={handleSelectSlot}
-              eventPropGetter={(event: any) => ({
-                style: {
-                  backgroundColor: event.resource?.status === 'confirmed' ? '#f44336' : '#ff9800',
-                  borderRadius: '4px',
-                  opacity: 0.8,
-                  color: 'white',
-                  border: '0px',
-                  display: 'block'
+              eventPropGetter={(event: any) => {
+                let bgColor = "#9e9e9e"; 
+
+                switch(event.resource.status) {
+                  case "approved":
+                  case "confirmed":
+                    bgColor = "#f44336";
+                    break;
+                  case "pending":
+                    bgColor = "#ff9800";
+                    break;
+                  case "rejected":
+                    bgColor = "#9e9e9e";
+                    break;
+                  default:
+                    bgColor = "#9e9e9e";
                 }
-              })}
+
+                return {
+                  style: {
+                    backgroundColor: bgColor,
+                    borderRadius: "4px",
+                    opacity: 0.8,
+                    color: "white",
+                    border: "0px",
+                    display: "block",
+                  }
+                };
+              }}
               formats={{
                 timeGutterFormat: 'HH:mm',
                 eventTimeRangeFormat: ({ start, end }: any) =>
@@ -327,7 +344,7 @@ const RoomCalendar: React.FC<RoomCalendarProps> = ({
 
                     <Box sx={{ display: 'flex', gap: 1 }}>
                       {['month', 'week', 'day'].map((viewName) => (
-                        <Button
+                        <Button 
                           key={viewName}
                           size="small"
                           variant={view === viewName ? 'contained' : 'outlined'}
@@ -350,7 +367,7 @@ const RoomCalendar: React.FC<RoomCalendarProps> = ({
                 event: ({ event }: any) => (
                   <Box sx={{ p: 0.5 }}>
                     <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block' }}>
-                      {event.resource?.user}
+                      {event.resource?.user} {}
                     </Typography>
                     {event.resource?.purpose && (
                       <Typography variant="caption" sx={{ fontSize: '0.7rem', opacity: 0.9 }}>
@@ -367,13 +384,18 @@ const RoomCalendar: React.FC<RoomCalendarProps> = ({
           <Box sx={{ display: "flex", gap: 1, mr: "auto" }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
               <Box sx={{ width: 16, height: 16, bgcolor: "#f44336", borderRadius: 1 }} />
-              <Typography variant="caption">Reserved</Typography>
+              <Typography variant="caption">Approved</Typography>
             </Box>
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-              <Box sx={{ width: 16, height: 16, bgcolor: "#4caf50", borderRadius: 1 }} />
-              <Typography variant="caption">Available</Typography>
+              <Box sx={{ width: 16, height: 16, bgcolor: "#ff9800", borderRadius: 1 }} />
+              <Typography variant="caption">Pending</Typography>
+            </Box>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+              <Box sx={{ width: 16, height: 16, bgcolor: "#9e9e9e", borderRadius: 1 }} />
+              <Typography variant="caption">rejected</Typography>
             </Box>
           </Box>
+
           <Typography variant="body2" color="text.secondary">
             Click and drag on empty slots to book
           </Typography>

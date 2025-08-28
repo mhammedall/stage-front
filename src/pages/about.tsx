@@ -12,7 +12,7 @@ import {
   Paper,
   Button,
 } from "@mui/material";
-import HomeNavbar from "../components/HomeNavbar";
+import HomeNavbar from "../components/Homenavbar";
 import {
   Speed,
   Security,
@@ -27,7 +27,7 @@ const About: React.FC = () => {
     <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
       <HomeNavbar />
 
-      {/* Hero Section */}
+      {}
       <Box
         sx={{
           py: { xs: 8, md: 12 },
@@ -37,7 +37,7 @@ const About: React.FC = () => {
           overflow: "hidden",
         }}
       >
-        {/* Background Pattern */}
+        {}
         <Box
           sx={{
             position: "absolute",
@@ -90,7 +90,7 @@ const About: React.FC = () => {
         </Container>
       </Box>
 
-      {/* Mission Section */}
+      {}
       <Box sx={{ py: { xs: 8, md: 12 }, bgcolor: "white" }}>
         <Container maxWidth="lg">
           <Grid container spacing={6} alignItems="center">
@@ -156,7 +156,7 @@ const About: React.FC = () => {
         </Container>
       </Box>
 
-      {/* Values Section */}
+      {}
       <Box sx={{ py: { xs: 8, md: 12 }, bgcolor: "#f8fafc" }}>
         <Container maxWidth="lg">
           <Box sx={{ textAlign: "center", mb: 8 }}>
@@ -246,7 +246,7 @@ const About: React.FC = () => {
         </Container>
       </Box>
 
-      {/* CTA Section */}
+      {}
       <Box
         sx={{
           py: { xs: 8, md: 12 },
